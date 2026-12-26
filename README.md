@@ -14,7 +14,7 @@ UnixPS is a Windows-native Unix command compatibility layer for PowerShell by Ph
 
 ## Requirements
 
-Windows and PowerShell 5.1 or newer. PowerShell 7.4+ is required for native byte-stream preservation. Hardware commands use built-in CIM, Storage, and PnpDevice providers; access depends on Windows permissions. Unix mode discovers installed Microsoft Coreutils executables through PATH or installation registration. Oh My Posh remains independently configured.
+Windows and PowerShell 5.1 or newer. PowerShell 7.4+ is required for native byte-stream preservation. Unix mode's native color launchers use the installed Windows .NET Framework compiler/runtime and a writable local cache; no compiler or package is downloaded. Hardware commands use built-in CIM, Storage, and PnpDevice providers; access depends on Windows permissions. Unix mode discovers installed Microsoft Coreutils executables through PATH or installation registration. Oh My Posh remains independently configured.
 
 ## Installation
 
@@ -81,7 +81,7 @@ Import-Module "$HOME\.unixps\UnixPS.psd1" -Force -NoClobber -DisableNameChecking
 
 Unix mode intentionally changes short names in scripts as well as interactive use. Existing scripts using `ls -Filter`, `cat`, `sort`, or `type` as PowerShell aliases should use full cmdlet names such as `Get-ChildItem`, `Get-Content`, and `Sort-Object`, or run in Native mode. Existing functions are masked rather than overwritten when imported with `-NoClobber`. Unloading restores aliases still owned by UnixPS and preserves later user edits. Constant aliases and caller-local aliases can retain priority.
 
-Coreutils aliases target executables directly, preserving PowerShell's native argument handling, exit codes, and supported byte pipelines. No wrapper functions, PSReadLine hook, PATH modification, or command rewriting is added. A multicall command is not required.
+Coreutils aliases target executables, preserving PowerShell's native argument handling, exit codes, and supported byte pipelines. Color-capable commands use a small native launcher; other commands stay direct. No PowerShell wrapper functions, PSReadLine hook, PATH modification, or input rewriting is added. A multicall command is not required.
 
 Commands support `--help`. Information commands support `--json`, `--plain`, `--color=auto|always|never`, and `--verbose`. `watch`, `export`, and `unset` have their own options. See the [command guide](.github/wiki/Commands.md) for supported arguments and Windows differences.
 
@@ -97,7 +97,9 @@ Available themes are `Default`, `Volcanic`, `Sakura`, `Classic`, and `Catppuccin
 
 UnixPS automatically colors direct output in a supported interactive terminal. Captures, pipes, redirection, plain output, and JSON remain uncolored. `NO_COLOR` suppresses automatic color. `--color=always` forces styling, `--color=never` disables it, and JSON/plain take precedence. Human tables share available width and wrap long values. Set `Appearance.Unicode = $false` for ASCII trees and bars.
 
-Native Coreutils keeps its own color behavior. Its ls defaults to no color; `LS_COLORS` selects colors but does not enable them. Use `ls -lah --color=auto` for terminal-sensitive native colors. The installed implementation can suppress even forced colors for `TERM=dumb`. UnixPS preserves native invocation instead of adding a function wrapper or globally forcing color in other applications.
+In Unix mode, `ls -lah` and native `grep` color terminal output automatically. Native `.exe` launchers add a default color option and forward the original argument text and standard handles to Coreutils. Explicit `--color=auto`, `--color=always`, and `--color=never` are left to the utility. Captures, pipes, redirection, `NO_COLOR`, and `Appearance.Color = 'Never'` suppress implicit colors. Even configured `Always` stays terminal-sensitive for native defaults; use explicit `--color=always` to force color into a pipe.
+
+Launchers supply theme-derived `LS_COLORS`/`GREP_COLORS` only in the child when no existing palette is set. Native mode and direct executable paths keep their original behavior. The first Unix-mode import builds launchers into ignored `bin/.generated/`; later imports reuse them. This adds one .NET process per wrapped invocation. Missing build support fails clearly instead of silently switching to a PowerShell wrapper. Coreutils can still suppress explicit colors for `TERM=dumb`. See [native color interoperability](docs/dev/native-color.md) for limits and validation.
 
 ## Uninstallation
 
@@ -118,7 +120,7 @@ Uninstallation removes the recorded import block while preserving unrelated edit
 - `pgrep` uses .NET regular expressions; inaccessible command lines cannot be matched. It excludes the current PowerShell host.
 - `watch` directly invokes commands and does not interpret shell command strings. Use a script block for PowerShell expressions. Use `-n 0.5` or quoted `'-n0.5'` for decimal intervals.
 - Hardware information is covered by fixtures and read-only Windows-provider comparisons. EFI filesystem fallback uses reported volume metadata and never mounts a partition. Complex storage layouts still need broader validation.
-- USB output groups composite interfaces only when Windows reports a present parent. PCI BDF is shown only when valid Windows bus/address properties exist; PCI segment remains unknown.
+- USB output groups composite interfaces only when Windows reports a present parent. PCI output sorts by numeric bus/device/function, followed by unknown addresses. PCI segment remains unknown; missing addresses are never inferred.
 - Automatic-color detection covers ordinary calls, assignments, pipelines, redirection, and consumed caller functions. Unusual dynamic invocation or custom hosts can require `--plain` or explicit color.
 - Interactive watch refresh, Q/Ctrl+C, and restoration were checked in a temporary ConPTY terminal; resizing and long-running child cancellation remain manual checks.
 
@@ -129,8 +131,9 @@ Run the parser checks and Pester suite from the repository:
 ```powershell
 .\tests\run.ps1
 .\tests\integration.ps1
+.\tests\native-color.ps1
 ```
 
-Optional read-only provider comparisons are in `tests/live.ps1`; PTY/manual terminal checks are in `tests/terminal.ps1`. The suite runs under Windows PowerShell 5.1 and PowerShell 7.7.1. Byte-exact native pipelines are tested only on 7.4+.
+Optional read-only provider comparisons are in `tests/live.ps1`; PTY/manual terminal checks are in `tests/terminal.ps1` and `tests/native-color-terminal.ps1`. The suite runs under Windows PowerShell 5.1 and PowerShell 7.7.1. Byte-exact host pipelines are tested only on 7.4+; launcher handle forwarding is also tested independently on both hosts.
 
 See [architecture and validation](docs/dev/architecture.md) and [agent context](docs/agents/context.md). The wiki directory holds user documentation for possible future publication; it is not published. Development reports and `CHANGELOG.md` remain local and excluded from Git.

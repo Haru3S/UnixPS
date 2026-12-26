@@ -23,8 +23,9 @@ UnixPS is a Windows-native Unix command compatibility layer for PowerShell that 
 | `docs/reports/` | Agent-generated research, implementation, and validation reports. Organize reports as appropriate. |
 | `commands/` | UnixPS command implementations. |
 | `private/` | Shared internal functionality. |
+| `native/` | Windows-native launcher source. |
 | `themes/` | Terminal appearance and semantic color definitions. |
-| `bin/` | External executable dependencies, when required. |
+| `bin/` | Executable dependencies and local generated launchers. |
 | `tests/` | Automated compatibility and regression tests. |
 
 ## Documentation
