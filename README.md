@@ -179,7 +179,7 @@ Create a local source archive with `.\build\package.ps1`; validate licensing and
 
 ## ⚖️ Licensing
 
-All original code, configuration, installation/packaging scripts, code examples in documentation, and [AGENTS.md](AGENTS.md) are licensed under **GNU GPL version 3 or, at your option, any later version** (`GPL-3.0-or-later`); see [LICENSE.md](LICENSE.md). Original documentation prose is licensed under [Creative Commons Attribution 4.0 International](licenses/CC-BY-4.0.md) (`CC-BY-4.0`), with attribution to **Phoxy Fox**. AGENTS.md is GPL-3.0-or-later in its entirety.
+All original code, configuration, installation/packaging scripts, code examples in documentation are licensed under **GNU GPL version 3 or, at your option, any later version** (`GPL-3.0-or-later`); see [LICENSE.md](LICENSE.md). Original documentation prose is licensed under [Creative Commons Attribution 4.0 International](licenses/CC-BY-4.0.md) (`CC-BY-4.0`), with attribution to **Phoxy Fox**. AGENTS.md is GPL-3.0-or-later in its entirety.
 
 Third-party material retains its original terms, copyrights, and notices. See the [licensing boundaries](licenses/README.md) and [third-party notices](licenses/THIRD-PARTY-NOTICES.md). These are separate grants for different material, rather than a choice of either license for the whole repository. Independently installed dependencies are not relicensed or bundled.
 
