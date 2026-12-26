@@ -7,7 +7,7 @@ UnixPS is a Windows-native Unix command compatibility layer for PowerShell by Ph
 - Shell command discovery and process environment variables.
 - Windows memory, processor, storage, USB, and PCI information.
 - Process matching and periodic command output.
-- Five semantic color themes, including Catppuccin Mocha.
+- Terminal-inherited colors and upstream Catppuccin Mocha, Dracula, and Nord palettes.
 - Plain text and JSON output for information commands.
 - Reversible installation for the current user.
 - Configurable Unix and Native command precedence.
@@ -95,7 +95,9 @@ Edit [config.psd1](config.psd1), then reload the module:
 Import-Module "$HOME\.unixps\UnixPS.psd1" -Force -NoClobber -DisableNameChecking
 ```
 
-Available themes are `Default`, `Volcanic`, `Sakura`, `Classic`, and `Catppuccin`. The owner's configuration selects Catppuccin Mocha from [Catppuccin](https://catppuccin.com/palette/). Theme files define semantic foreground colors and never set a terminal background or change an Oh My Posh theme.
+Available themes are `Default`, `Catppuccin Mocha`, `Dracula`, and `Nord`. Default inherits the terminal's ANSI palette and default foreground. The owner's `Catppuccin` configuration remains an alias for Catppuccin Mocha. Palettes use exact upstream colors with retained attribution and licenses; semantic role bindings are separate. No terminal background, Windows Terminal setting, or Oh My Posh configuration is changed.
+
+`Volcanic` and `Sakura` have been removed; select a supported theme explicitly. Import reports migration guidance without rewriting configuration. `Classic` remains a deprecated alias for Default with a warning about the changed appearance. See [theme sources, migration, and extension](docs/dev/themes.md).
 
 UnixPS automatically colors direct output in a supported interactive terminal. Captures, pipes, redirection, plain output, and JSON remain uncolored. `NO_COLOR` suppresses automatic color. `--color=always` forces styling, `--color=never` disables it, and JSON/plain take precedence. Human tables share available width and wrap long values. Set `Appearance.Unicode = $false` for ASCII trees and bars.
 

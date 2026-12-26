@@ -1,8 +1,7 @@
 function ConvertTo-UnixPSNativePalette($Command) {
     $colors=@{}
     foreach($role in @('Primary','Success','Numeric','Warning','Error','Reference','Secondary','Neutral')) {
-        $hex=$script:Theme[$role].TrimStart('#')
-        $colors[$role]='38;2;'+((0,2,4 | ForEach-Object { [Convert]::ToInt32($hex.Substring($_,2),16) }) -join ';')
+        $colors[$role]=$script:Theme[$role]
     }
     if ($Command -eq 'grep') { return "ms=$($colors.Warning):mc=$($colors.Warning):fn=$($colors.Primary):ln=$($colors.Numeric):bn=$($colors.Numeric):se=$($colors.Secondary)" }
     "di=$($colors.Primary):ln=$($colors.Reference):ex=$($colors.Success):fi=$($colors.Neutral):bd=$($colors.Primary):cd=$($colors.Primary):or=$($colors.Error):mi=$($colors.Error)"

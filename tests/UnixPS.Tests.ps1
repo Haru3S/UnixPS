@@ -151,12 +151,92 @@ InModuleScope UnixPS {
             $help | Should Match '--color=WHEN'
             $help | Should Not Match '--colour'
         }
-        It 'validates all five theme palettes' {
-            foreach($themeName in @('default','volcanic','sakura','classic','catppuccin')) {
-                $palette=Import-PowerShellDataFile (Join-Path $script:UnixPSRoot "themes/$themeName.psd1")
-                foreach($role in @('Primary','Success','Numeric','Warning','Error','Reference','Secondary','Neutral')) { $palette[$role] | Should Match '^#[A-Fa-f0-9]{6}$' }
+        It 'resolves every catalog profile to complete semantic foreground styles' {
+            $catalog=Import-PowerShellDataFile (Join-Path $script:UnixPSRoot 'themes/catalog.psd1')
+            $catalog.Profiles.Count | Should Be 4
+            foreach($themeName in $catalog.Profiles.Keys) {
+                $theme=Read-UnixPSTheme $themeName
+                $theme.Name | Should Be $themeName
+                $theme.Styles.Count | Should Be 8
+                foreach($role in @('Primary','Success','Numeric','Warning','Error','Reference','Secondary','Neutral')) {
+                    $theme.Styles[$role] | Should Match '^(38;2;\d+;\d+;\d+|3[0-7]|9[0-7]|39)$'
+                    $theme.Palette.Colors.ContainsKey($theme.Bindings[$role]) | Should Be $true
+                }
             }
-            (Import-PowerShellDataFile (Join-Path $script:UnixPSRoot 'themes/catppuccin.psd1')).Primary | Should Be '#89B4FA'
+        }
+        It 'preserves upstream palette names, values and license notices' {
+            $cat=Read-UnixPSTheme 'Catppuccin Mocha'; $dracula=Read-UnixPSTheme Dracula; $nord=Read-UnixPSTheme Nord
+            $cat.Palette.Colors.Count | Should Be 26
+            $cat.Palette.Colors.blue | Should Be '#89b4fa'
+            $cat.Styles.Primary | Should Be '38;2;137;180;250'
+            $dracula.Palette.Colors.Count | Should Be 12
+            $dracula.Palette.Colors.Purple | Should Be '#bd93f9'
+            $dracula.Palette.Colors['Current Line'] | Should Be '#44475a'
+            $nord.Palette.Colors.Count | Should Be 16
+            $nord.Palette.Colors.nord8 | Should Be '#88c0d0'
+            foreach($theme in @($cat,$dracula,$nord)) {
+                $theme.Palette.Revision | Should Match '^[a-f0-9]{40}$'
+                $theme.Palette.Source | Should Match $theme.Palette.Revision
+                $theme.Palette.License | Should Be MIT
+                $notice=Get-Content -Raw (Join-Path $script:UnixPSRoot "themes/licenses/$($theme.Palette.LicenseFile)")
+                $notice | Should Match 'Copyright'
+                $notice | Should Match 'Permission is hereby granted'
+            }
+        }
+        It 'keeps Catppuccin aliases equivalent without changing owner configuration' {
+            $before=$script:Config.Appearance.Theme
+            foreach($name in @('Catppuccin','catppuccin-mocha','Catppuccin Mocha')) {
+                $theme=Read-UnixPSTheme $name
+                $theme.Name | Should Be 'Catppuccin Mocha'
+                $theme.Styles.Neutral | Should Be '38;2;205;214;244'
+            }
+            $script:Config.Appearance.Theme | Should Be $before
+        }
+        It 'inherits terminal foreground slots for Default and the deprecated Classic alias' {
+            $theme=Read-UnixPSTheme Default
+            $theme.Styles.Primary | Should Be '34'
+            $theme.Styles.Neutral | Should Be '39'
+            $warnings=@()
+            (Read-UnixPSTheme Classic -WarningVariable warnings -WarningAction SilentlyContinue).Name | Should Be Default
+            ($warnings -join '') | Should Match 'configuration has not been changed'
+            $saved=$script:Theme
+            try {
+                $script:Theme=$theme.Styles
+                (Format-UnixPSStyle hello Primary @{color='always'}) | Should Be "$([char]27)[34mhello$([char]27)[0m"
+                (Format-UnixPSStyle hello Neutral @{color='always'}) | Should Be "$([char]27)[39mhello$([char]27)[0m"
+                $native=ConvertTo-UnixPSNativePalette ls
+                $native | Should Match 'di=34'
+                $native | Should Match 'fi=39'
+                $native | Should Not Match '38;2'
+            } finally { $script:Theme=$saved }
+        }
+        It 'rejects removed and unknown identifiers with explicit migration guidance' {
+            $before=[IO.File]::ReadAllBytes((Join-Path $script:UnixPSRoot 'config.psd1'))
+            foreach($name in @('Volcanic','Sakura','../Default','missing')) {
+                $message=''; try { Read-UnixPSTheme $name | Out-Null } catch { $message=$_.Exception.Message }
+                $message | Should Match 'configuration has not been changed'
+                $message | Should Match 'Default'
+            }
+            [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $script:UnixPSRoot 'config.psd1'))) | Should Be ([Convert]::ToBase64String($before))
+        }
+        It 'rejects malformed colors, undefined semantic bindings and absent licensing' {
+            $root=$script:UnixPSRoot
+            try {
+                $script:UnixPSRoot=Join-Path $TestDrive 'themes-fixture'
+                $null=New-Item -ItemType Directory -Path $script:UnixPSRoot -Force
+                Copy-Item -LiteralPath (Join-Path $root 'themes') -Destination $script:UnixPSRoot -Recurse
+                $palettePath=Join-Path $script:UnixPSRoot 'themes/palettes/dracula.psd1'
+                $original=Get-Content -Raw $palettePath
+                foreach($bad in @($original.Replace('#bd93f9','38;5;1'),$original.Replace("'Purple' =", "'Missing' ="),$original.Replace("License = 'MIT'","Other = 'MIT'"))) {
+                    [IO.File]::WriteAllText($palettePath,$bad)
+                    $caught=$false; try { Read-UnixPSTheme Dracula | Out-Null } catch { $caught=$true }
+                    $caught | Should Be $true
+                }
+                [IO.File]::WriteAllText($palettePath,$original)
+                Remove-Item -LiteralPath (Join-Path $script:UnixPSRoot 'themes/licenses/dracula.txt')
+                $caught=$false; try { Read-UnixPSTheme Dracula | Out-Null } catch { $caught=$_.Exception.Message -match 'license notice missing' }
+                $caught | Should Be $true
+            } finally { $script:UnixPSRoot=$root }
         }
         It 'respects plain and JSON over forced color' {
             (Format-UnixPSStyle 'hello' Primary @{plain=$true;color='always'}) | Should Be 'hello'

@@ -3,7 +3,7 @@ Set-StrictMode -Version Latest
 $script:AliasBridge = (Get-Variable -Name __UnixPSAliasBridge -Scope Global -ValueOnly)
 Remove-Variable -Name __UnixPSAliasBridge -Scope Global
 $script:UnixPSRoot = $PSScriptRoot
-foreach ($file in @('configuration', 'arguments', 'terminal', 'formatting', 'native', 'compatibility')) {
+foreach ($file in @('configuration', 'themes', 'arguments', 'terminal', 'formatting', 'native', 'compatibility')) {
     . (Join-Path $PSScriptRoot "private/$file.ps1")
 }
 $script:Config = Read-UnixPSConfiguration

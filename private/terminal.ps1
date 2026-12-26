@@ -57,8 +57,6 @@ function Test-UnixPSOutputContext($Invocation) {
 }
 function Format-UnixPSStyle($Text, $Role, $Options) {
     if (-not (Test-UnixPSColor $Options)) { return [string]$Text }
-    $hex = $script:Theme[$Role].TrimStart('#')
-    $rgb = 0,2,4 | ForEach-Object { [Convert]::ToInt32($hex.Substring($_,2),16) }
     $esc = [char]27
-    "$esc[38;2;$($rgb -join ';')m$Text$esc[0m"
+    "$esc[$($script:Theme[$Role])m$Text$esc[0m"
 }

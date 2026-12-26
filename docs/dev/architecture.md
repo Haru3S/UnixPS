@@ -6,7 +6,7 @@ UnixPS is a PowerShell script module authored by Phoxy Fox. It implements missin
 
 The manifest runs `private/session.ps1` in the caller's session before loading `UnixPS.psm1`. A temporary script-block bridge lets the module create and restore caller-owned aliases without PowerShell removing the restored aliases as part of module cleanup. The root module consumes and removes the temporary global variable immediately. It loads configuration/helpers/commands and exports only the eleven documented functions. No new runtime dependency is installed or bundled.
 
-The module version is authoritative; `version.txt` mirrors it in MAJOR.MINOR.PATCH form and the integration test checks synchronization. Current version is 0.2.1.
+The module version is authoritative; `version.txt` mirrors it in MAJOR.MINOR.PATCH form and the integration test checks synchronization. Current version is 0.3.0.
 
 `commands/shell/` handles shell discovery and environment state. `commands/system/` retrieves Windows inventory. `commands/process/` implements process matching and periodic display. `commands/network/` remains reserved. `native/` contains the Windows color-launcher source, and ignored `bin/.generated/` stores locally compiled launchers. No prebuilt executable is bundled.
 
@@ -28,7 +28,7 @@ The shared parser normalizes the exact long-option name `colour` to `color` befo
 
 ## Presentation
 
-Configuration is read from `config.psd1` at module import. Theme names are restricted to local basenames. Configuration validates boolean fields, color modes, and required six-digit semantic palette values. `StrictArguments` must remain true and `Icons` false because alternatives are unimplemented. Theme files are PowerShell data files, never executable customization scripts. Reload the module after changes.
+Configuration is read from `config.psd1` at module import. Configuration validates boolean fields and color modes. A centralized theme catalog resolves named profiles and explicit aliases to safe palette identifiers; semantic bindings are separate from exact upstream palette data and retained licenses. Default uses terminal ANSI slots and foreground 39; Catppuccin Mocha, Dracula, and Nord use upstream RGB colors. Removed identifiers produce migration errors without rewriting configuration. `StrictArguments` must remain true and `Icons` false because alternatives are unimplemented. Theme files are PowerShell data files, never executable customization scripts. Reload the module after changes. See [theme definitions and sources](themes.md).
 
 Shared helpers implement binary sizes, percentages, clamped bars, trees, key/value labels, numeric alignment, terminal widths, demand-based column allocation/wrapping, ANSI, help, and JSON. The palettes are Default, Volcanic, Sakura, Classic, and Catppuccin Mocha; the owner's config selects Catppuccin. Warning and Numeric are separate roles with identical initial values.
 

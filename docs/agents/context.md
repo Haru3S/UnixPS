@@ -1,6 +1,6 @@
 # UnixPS Context
 
-UnixPS is a Windows-native PowerShell compatibility module authored by **Phoxy Fox**. Current version is **0.2.1**. UnixPS.psd1 is authoritative; root version.txt mirrors it as MAJOR.MINOR.PATCH. Personal use remains the scope. No publication, release infrastructure, dependency installation, telemetry, remote push, or history rewrite is authorized by this work.
+UnixPS is a Windows-native PowerShell compatibility module authored by **Phoxy Fox**. Current version is **0.3.0**. UnixPS.psd1 is authoritative; root version.txt mirrors it as MAJOR.MINOR.PATCH. Personal use remains the scope. No publication, release infrastructure, dependency installation, telemetry, remote push, or history rewrite is authorized by this work.
 
 ## Current Owner Decisions
 
@@ -24,7 +24,9 @@ Public entry points pass InvocationInfo to an invocation-local output context. A
 
 UnixPS-owned commands accept --colour as an alias wherever --color is supported. The shared parser normalizes only the exact long-option name before spec lookup; internal keys, configuration, help, and canonical examples remain color. Attached/separate values, validation, last-option precedence, and output are identical. Operands after --, unrelated values, watch child arguments, and native executables are not normalized. Commands without color support still reject both spellings.
 
-Shared formatting allocates column widths by demand, wraps complete values, stacks fields on narrow screens, and applies semantic Catppuccin foreground roles. JSON arrays retain raw values. Widths count characters, not terminal cells.
+Shared formatting allocates column widths by demand, wraps complete values, stacks fields on narrow screens, and applies resolved semantic foreground roles. JSON arrays retain raw values. Widths count characters, not terminal cells.
+
+Themes are centralized in themes/catalog.psd1 (profiles/aliases/migrations), themes/palettes/ (exact upstream data/provenance), themes/roles.psd1 (semantic bindings), and themes/licenses/ (full upstream MIT notices). private/themes.ps1 validates and resolves once at import; ThemeInfo holds metadata/bindings and Theme holds role-to-SGR parameters shared by formatting/native child palettes. Default uses terminal ANSI foreground slots and foreground 39, with no RGB approximation, background, or terminal configuration edits. Catppuccin Mocha (26 colors), Dracula (12 entries), and Nord (16 colors) use complete pinned upstream definitions. Owner config remains Catppuccin, an alias for Catppuccin Mocha; catppuccin-mocha is also accepted. Classic is a deprecated Default alias with an explicit appearance-change warning. Volcanic/Sakura fail with migration guidance, never rewrite config or silently select replacements. Old root-level palettes/custom profiles must migrate to catalog structure. Selected schemes and all eight evaluated upstream projects are documented in docs/dev/themes.md; theme support requires no runtime downloads or added dependencies.
 
 Hardware changes:
 - free retains physical/pagefile accounting, with semantic bars and provider comparisons.
@@ -48,7 +50,7 @@ Restricted CIM queries can be denied. Authorized read-only processes outside tha
 
 ## Validation and Remaining Work
 
-The current suite contains 72 Pester tests, all passing on Windows PowerShell 5.1 and PowerShell 7.7.1, plus standalone integration, native launcher interoperability, optional live provider, and actual ConPTY terminal checks. Color spelling tests cover all eight color-capable commands, all modes, validation/termination, canonical help, and JSON/plain precedence. Native interoperability checks on both hosts preserve colour-looking arguments without normalization. See docs/reports/color-spelling-validation.md for current alias validation and docs/reports/native-color-validation.md for the 0.2.1 native-launcher milestone; earlier reports remain historical.
+The current suite contains 77 Pester tests, all passing on Windows PowerShell 5.1 and PowerShell 7.7.1, plus standalone integration, native launcher interoperability, optional live provider, and actual ConPTY terminal checks. Theme validation covers all catalog profiles, upstream identity/value/license checks, aliases, ANSI roles/native palettes, migration without config rewrites, and malformed definitions. The local upstream audit compares all 54 source entries and three full license files exactly. tests/theme-terminal.ps1 rendered all roles and native auto/forced directory colors for every theme with clean native captures on both hosts. Integration and native interoperability passed again on both hosts, including raw args/status/stderr, 1 MiB inherited bytes, and PowerShell 7 native byte pipelines. Existing terminal color-policy tests also passed on both. See docs/reports/theme-standardization-validation.md for this milestone; color-spelling-validation.md and native-color-validation.md record previous milestones. Color spelling coverage still includes all eight color-capable commands, modes, validation/termination, canonical help, and JSON/plain precedence; native executables preserve upstream spelling handling.
 
 Integration covers both modes, conflicts, full cmdlet access, natural ls -lah, direct native argument equivalence, native statuses, isolated automatic profile initialization, alias/options/module-owner restoration, later user edits, version synchronization, and every byte value through aliases on 7.4+. Fixtures stay under tests/.tmp-* and cleanup validates absolute paths before recursive deletion.
 
@@ -60,4 +62,4 @@ Outstanding: actual window resizing and long-running-child cancellation for watc
 
 Install/uninstall retain byte-preserving UTF-8/UTF-16 recorded import blocks, current-user targets, WhatIf, conservative edited-block refusal, and atomic profile replacement. No change to the installer was required for the reported Inshellisense incident. Installation records must remain beside their profiles; concurrent profile/state updates are not transactional.
 
-References: README.md, .github/wiki/Commands.md, docs/dev/architecture.md, docs/dev/native-color.md. Local reports include native-color-validation.md, refinement-research.md, refinement-validation.md, and earlier discovery/validation history.
+References: README.md, .github/wiki/Commands.md, docs/dev/architecture.md, docs/dev/native-color.md, docs/dev/themes.md. Local reports include theme-standardization-validation.md, native-color-validation.md, refinement-research.md, refinement-validation.md, and earlier discovery/validation history.

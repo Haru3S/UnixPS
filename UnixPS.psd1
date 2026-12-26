@@ -1,6 +1,6 @@
 @{
     RootModule = 'UnixPS.psm1'
-    ModuleVersion = '0.2.1'
+    ModuleVersion = '0.3.0'
     GUID = 'f61e2169-160c-49e2-a407-58693eb429cc'
     Author = 'Phoxy Fox'
     Description = 'Windows-native Unix command compatibility for PowerShell.'

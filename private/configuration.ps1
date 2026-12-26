@@ -12,10 +12,7 @@ function Read-UnixPSConfiguration {
     if (-not $c.Compatibility.StrictArguments) { throw 'UnixPS: StrictArguments must remain true; permissive parsing is unsupported.' }
     if ($c.Appearance.Icons) { throw 'UnixPS: icons are unsupported; set Icons to false.' }
     if ($c.Appearance.Color -notin @('Auto', 'Always', 'Never')) { throw 'UnixPS: Color must be Auto, Always, or Never.' }
-    if ($c.Appearance.Theme -notmatch '^[A-Za-z0-9_-]+$') { throw 'UnixPS: invalid theme name.' }
-    $script:Theme = Import-PowerShellDataFile (Join-Path $script:UnixPSRoot "themes/$($c.Appearance.Theme).psd1")
-    foreach ($role in @('Primary','Success','Numeric','Warning','Error','Reference','Secondary','Neutral')) {
-        if ($script:Theme[$role] -notmatch '^#[0-9A-Fa-f]{6}$') { throw "UnixPS: theme role $role must be #RRGGBB." }
-    }
+    $script:ThemeInfo = Read-UnixPSTheme $c.Appearance.Theme
+    $script:Theme = $script:ThemeInfo.Styles
     $c
 }

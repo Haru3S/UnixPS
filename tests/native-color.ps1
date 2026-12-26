@@ -60,13 +60,23 @@ try {
         param($target,$cache)
         $theme=$script:Theme; $mode=$script:Config.Appearance.Color
         try {
-            $script:Theme=Import-PowerShellDataFile (Join-Path $script:UnixPSRoot 'themes/classic.psd1')
+            $script:Theme=(Read-UnixPSTheme Dracula).Styles
             $script:Config.Appearance.Color='Never'
             New-UnixPSNativeColorLauncher ls $target $cache
         } finally { $script:Theme=$theme; $script:Config.Appearance.Color=$mode }
     } $lsTarget (Join-Path $fixture 'alternate')
     $forced=Invoke-ColorNativeProcess $alternate "--color=always -d $operand" @() $environment
-    Assert-ColorNative ($forced.Text.Contains('38;2;92;158;255')) 'theme changes reach the child and explicit color overrides configured Never'
+    Assert-ColorNative ($forced.Text.Contains('38;2;189;147;249')) 'Dracula reaches the child and explicit color overrides configured Never'
+    $default=& $module {
+        param($target,$cache)
+        $theme=$script:Theme
+        try {
+            $script:Theme=(Read-UnixPSTheme Default).Styles
+            New-UnixPSNativeColorLauncher ls $target $cache
+        } finally { $script:Theme=$theme }
+    } $lsTarget (Join-Path $fixture 'default')
+    $forced=Invoke-ColorNativeProcess $default "--color=always -d $operand" @() $environment
+    Assert-ColorNative ($forced.Text -match '\x1b\[34m' -and -not $forced.Text.Contains('38;2')) 'Default native directory color inherits terminal ANSI blue'
     $existing=@{TERM='xterm-256color';NO_COLOR=$null;LS_COLORS='di=01;31'}
     $forced=Invoke-ColorNativeProcess $ls "--color=always -d $operand" @() $existing
     Assert-ColorNative ($forced.Text -match '\x1b\[(?:0?1;)?31m') 'existing LS_COLORS overrides the generated palette'
