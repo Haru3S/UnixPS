@@ -7,6 +7,8 @@ Implementation commit: 78dc367 (local). Performance/distribution/watch design an
 
 ## Current Owner Decisions
 
+- README includes the owner's requested transgender pride divider at 400 px beneath the UnixPS subtitle, using local .github/assets/TransFlag Colours.svg copied unchanged from phoxy-web revision 4f38e22803c109330360eaf1777b05aeb21ef116. SHA-256: 143c3d705adf5e3186d94bca2aed154eea99ec5938febd38945a195cf068bd32. This copy/use was explicitly requested; no embedded license or repository license was returned by the pinned source/API, so retain provenance without inventing a downstream MIT/GPL/CC-BY grant. Version stays 0.4.0 for this asset/documentation change.
+
 - The owner installed v0.1.0 successfully under PowerShell 7.7.1 and verified automatic import, Oh My Posh, the main hardware commands, which, and pgrep. Their earlier total profile loading measurement was 814 ms; it is not a benchmark of this refinement.
 - The owner observed a startup conflict while Inshellisense initialization was enabled: a PowerShell 7 banner followed by an active 5.1 process. Removing that initialization resolved the observed issue. Internal cause is unverified; no installer correction is attributed to it.
 - This refinement must not edit the live profile or unrelated terminal settings. None were edited.

@@ -11,6 +11,10 @@
 <h6 align="center">Unix utilities for PowerShell</h6>
 
 <p align="center">
+  <img src=".github/assets/TransFlag%20Colours.svg" alt="Transgender pride colors" width="400" />
+</p>
+
+<p align="center">
   <a href="UnixPS.psd1">
     <img alt="Version 0.4.0" src="https://img.shields.io/badge/Version-0.4.0-a6da95?style=for-the-badge&amp;labelColor=363a4f">
   </a>
