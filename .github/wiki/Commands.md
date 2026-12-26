@@ -15,7 +15,7 @@ All commands provide `--help`. Unknown options and extra operands are errors. In
 
 `which` searches PowerShell application and external-script resolution, omitting aliases and functions. It returns the first external match per operand unless `-a` is used. Git for Windows also ships a separate `which.exe`; UnixPS does not add Git's Unix utilities to PATH.
 
-`type` reports PowerShell's actual precedence: aliases, functions, cmdlets, and external commands. `-t` prints the PowerShell command kind; `-p` prints a path only when the resolved command is external. `-a` includes all matches. `-t` and `-p` are mutually exclusive. PowerShell's existing `type` alias remains unchanged. Coreutils' interactive rewriting can select an external command after input is read; `type` and `Get-Command` inspect PowerShell resolution before that rewriting.
+`type` reports actual PowerShell resolution, including UnixPS's direct native aliases in Unix mode. `-t` prints the command kind; `-p` prints a path only when the resolved command is external. `-a` includes all matches. `-t` and `-p` are mutually exclusive. Unix mode selects UnixPS type; Native mode preserves PowerShell's Get-Content alias and requires `UnixPS\type`. No interactive command rewriting is added.
 
 `export` modifies the current process environment, which child processes inherit. It does not export PowerShell variables or functions. Zero operands or `-p` lists process environment entries as `NAME=VALUE`, without Bash shell quoting. Assignment values may contain `=`. Names follow `[A-Za-z_][A-Za-z0-9_]*`; names are case insensitive on Windows. Empty values are rejected. All assignments are validated before changes begin. An operating system failure during mutation may leave earlier valid assignments applied.
 
@@ -27,19 +27,23 @@ All commands provide `--help`. Unknown options and extra operands are errors. In
 | --- | --- | --- |
 | `free` | `-h`, `--human`; `-b`, `--bytes`; `-k`, `--kibibytes`; `-m`, `--mebibytes`; `-g`, `--gibibytes`; information options | `Win32_OperatingSystem`, `Win32_PageFileUsage`. |
 | `lscpu` | `-J`, information options | `Win32_Processor`, one record per socket. |
-| `lsblk` | `-f`, `--fs`; `-b`, `--bytes`; `-l`, `--list`; `-J`; information options | `Get-Disk`, `Get-Partition`, associated `Get-Volume`. |
-| `lsusb` | `-v`, information options | Present PnP records with the `USB\` enumerator. |
+| `lsblk` | `-f`, `--fs`; `-b`, `--bytes`; `-l`, `--list`; `-p`, `--paths`; `-o`, `--output LIST`; `-J`; information options | Storage providers plus optional unmounted `Win32_Volume` metadata. |
+| `lsusb` | `-v`, `--all`, information options | Present PnP records with the `USB\` enumerator. |
 | `lspci` | `-v`, information options | Present PnP records with the `PCI\` enumerator. |
 
 System commands do not accept device selectors or positional operands in this version.
 
 `free` defaults to KiB. Select at most one unit option. Physical memory used is Windows visible physical total minus free physical memory. The Page row aggregates allocated pagefiles and their current usage; it is not commit charge or Linux swap behavior. Linux cache, buffers, and shared columns are omitted. JSON returns raw byte counts. `--verbose` adds utilization bars to text output.
 
-`lscpu` reports Windows architecture, manufacturer, model, cores, and logical processors for each socket. Extended text and JSON include maximum clock MHz. It does not infer NUMA, CPU affinity, cache topology, or a uniform threads-per-core ratio.
+`lscpu` text reports architecture, total CPU(s), socket count, model, Windows vendor, and each socket's core/logical-processor counts. Extended text and JSON add reported address/data widths, enabled cores, current/max MHz, SMBIOS L2/L3 sizes in KiB, socket designation, and WMI virtualization fields. Missing values remain unknown. WMI false values can reflect OS/hypervisor visibility; they are not inferred CPU feature flags. No NUMA, affinity, per-level cache sharing, or uniform threads-per-core ratio is invented.
 
-`lsblk` labels disks and partitions using their Windows numbers. Full Windows disk paths and partition identifiers are retained in JSON `Id` fields. JSON is a flat array with `Parent` identifiers; it is not util-linux's JSON schema. Filesystem details and access paths are included in JSON and shown in text with `-f`. Volumes without partitions, dynamic disks, and complex storage relationships need further validation. A provider or association failure is reported rather than replaced with invented metadata.
+`lsblk` labels disks/partitions using Windows numbers. Default output includes meaningful mountpoints; volume GUID access paths are retained in JSON and extended output rather than used as default mountpoints. `-f` shows FSTYPE, LABEL, SIZE, and MOUNTPOINTS. An exact access-path match to Win32_Volume can supply EFI filesystem metadata omitted by Storage; no partition is mounted and FAT32 is never inferred from a partition type.
 
-`lsusb` and `lspci` list Windows PnP device instances, not Linux bus addresses or raw USB/PCI descriptors. Composite USB functions can appear as multiple records. `-v` adds class and status to text; JSON always includes them. Unavailable providers produce errors.
+`-o 'NAME,SIZE,FSTYPE,LABEL,MOUNTPOINTS,MODEL'` selects supported columns; quote comma-separated lists because PowerShell parses bare commas as arrays. TYPE and MOUNTPOINT are also accepted. Unsupported columns such as Linux UUID or MAJ:MIN are errors. `-p` uses full Windows IDs in NAME. Long fields wrap. JSON keeps Id, Parent, VolumeId, AccessPaths, GptType, PartitionType, and full raw byte sizes; it remains a flat UnixPS-specific array. Dynamic/partitionless/complex storage layouts need broader validation. Optional volume metadata failure leaves filesystem details unknown, with a verbose warning; required provider failures are errors.
+
+`lsusb` shows vendor:product IDs and device names. MI identifiers mark composite interface nodes. Default text hides an interface only when Windows reports a parent present in the inventory; `--all`, `-v`, and JSON retain every present record. An enumerator record is not a guarantee of a separate physical device. USB bus/device addresses and raw descriptors are not fabricated.
+
+`lspci` shows vendor:device IDs, names, and BDF where valid Windows bus-number/address properties are available. The address high word supplies device number and low word supplies function. PCI segment remains unknown; no zero domain is assumed. Missing optional properties leave BDF blank. JSON retains numeric components, LocationInfo, InstanceId, class/status, and all identifiers. Extended text retains complete Windows identifiers and wraps them. Required PnP enumeration failure is an error; optional metadata can remain unknown.
 
 ## Processes
 
@@ -71,4 +75,6 @@ UnixPS sets `$LASTEXITCODE` without exiting the session:
 
 `watch` retains the last native child's status where applicable. Inspect `$LASTEXITCODE` immediately; later native commands can replace it. Error records use PowerShell's error stream. `$ErrorActionPreference = 'Stop'` converts them to terminating errors. A nonterminating error's effect on `$?` depends on PowerShell function/pipeline semantics, so scripts should use the documented status explicitly.
 
-Human tables align numeric columns and truncate long fields with `~`. Width calculations use string length, not terminal cell width; wide glyphs and combining characters can misalign. JSON retains full values and is the supported structured interchange format. Default output is plain strings, not PowerShell formatting records. No Coreutils wrappers or native-pipeline transforms are installed.
+Human tables align numeric columns, allocate width according to demand, and wrap long fields. Very narrow screens use stacked fields. Width calculations count characters rather than terminal cells; wide glyphs/combining characters can misalign. JSON retains raw values. Commands emit strings rather than PowerShell formatting records, with automatic ANSI only for direct supported-terminal output. Assignments, ordinary captures, pipelines, redirection, NO_COLOR, JSON, and plain output suppress automatic ANSI. Explicit always/never override automatic behavior; JSON/plain always stay clean. Unusual dynamic invocation can require explicit plain output.
+
+Unix mode uses aliases to Coreutils executables without wrapper functions, preserving the host's native argument/exit/byte-stream path. PowerShell 5.1 does not preserve arbitrary native bytes; 7.4+ does for supported native-to-native pipelines. Native ls retains its no-color default; --color=auto enables its own terminal detection. LS_COLORS supplies a palette, and TERM=dumb can suppress even forced color in the installed implementation. The module changes no global rendering policy or terminal theme.
