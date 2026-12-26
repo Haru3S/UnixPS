@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 function Read-UnixPSConfiguration {
     $c = Import-PowerShellDataFile (Join-Path $script:UnixPSRoot 'config.psd1')
     if ($c.Appearance -isnot [hashtable] -or $c.Compatibility -isnot [hashtable]) { throw 'UnixPS: Appearance and Compatibility must be tables.' }

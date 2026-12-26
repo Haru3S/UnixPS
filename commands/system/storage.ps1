@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 function lsblk {
     $tokens=$args
     Invoke-UnixPSCommand 'lsblk' -Invocation $MyInvocation -Body {

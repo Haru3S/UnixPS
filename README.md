@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 AND GPL-3.0-or-later -->
 <div align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/terminal-2-dark.svg" />
@@ -11,13 +12,16 @@
 
 <p align="center">
   <a href="UnixPS.psd1">
-    <img alt="Version 0.3.0" src="https://img.shields.io/badge/Version-0.3.0-a6da95?style=for-the-badge&amp;labelColor=363a4f">
+    <img alt="Version 0.4.0" src="https://img.shields.io/badge/Version-0.4.0-a6da95?style=for-the-badge&amp;labelColor=363a4f">
   </a>
   <a href="#requirements">
     <img alt="PowerShell 5.1 or newer" src="https://img.shields.io/badge/PowerShell-5.1%2B-b7bdf8?style=for-the-badge&amp;labelColor=363a4f">
   </a>
   <a href="#requirements">
     <img alt="Platform Windows" src="https://img.shields.io/badge/Platform-Windows-f5a97f?style=for-the-badge&amp;labelColor=363a4f">
+  </a>
+  <a href="licenses/README.md">
+    <img alt="Software license GPL-3.0-or-later" src="https://img.shields.io/badge/License-GPL--3.0--or--later-f5a97f?style=for-the-badge&amp;labelColor=363a4f">
   </a>
 </p>
 
@@ -170,6 +174,14 @@ Run the parser checks, Pester suite, and integration checks from the repository:
 The suite runs under Windows PowerShell 5.1 and PowerShell 7.7.1. Native host byte pipelines require 7.4+; launcher handle forwarding is tested independently on both hosts. Optional read-only provider comparisons are in `tests/live.ps1`; terminal checks are in `tests/terminal.ps1`, `tests/native-color-terminal.ps1`, and `tests/theme-terminal.ps1`.
 
 See [architecture and validation](docs/dev/architecture.md) for implementation details. The [command guide](.github/wiki/Commands.md) is stored locally for possible future wiki publication. Development reports and `CHANGELOG.md` remain local and excluded from Git.
+
+Create a local source archive with `.\build\package.ps1`; validate licensing and archive contents with `.\tests\licensing.ps1`. Packages include source, legal texts, and required notices. See [licensing and future WinGet packaging](docs/dev/licensing.md).
+
+## ⚖️ Licensing
+
+All original code, configuration, installation/packaging scripts, code examples in documentation, and [AGENTS.md](AGENTS.md) are licensed under **GNU GPL version 3 or, at your option, any later version** (`GPL-3.0-or-later`); see [LICENSE.md](LICENSE.md). Original documentation prose is licensed under [Creative Commons Attribution 4.0 International](licenses/CC-BY-4.0.md) (`CC-BY-4.0`), with attribution to **Phoxy Fox**. AGENTS.md is GPL-3.0-or-later in its entirety.
+
+Third-party material retains its original terms, copyrights, and notices. See the [licensing boundaries](licenses/README.md) and [third-party notices](licenses/THIRD-PARTY-NOTICES.md). These are separate grants for different material, rather than a choice of either license for the whole repository. Independently installed dependencies are not relicensed or bundled.
 
 ## 🌟 Credits
 

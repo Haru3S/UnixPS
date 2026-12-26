@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 AND GPL-3.0-or-later -->
 # UnixPS Architecture
 
 UnixPS is a PowerShell script module authored by Phoxy Fox. It implements missing shell and Windows inventory commands while leaving Microsoft Coreutils and Oh My Posh independently configured.
@@ -6,7 +7,9 @@ UnixPS is a PowerShell script module authored by Phoxy Fox. It implements missin
 
 The manifest runs `private/session.ps1` in the caller's session before loading `UnixPS.psm1`. A temporary script-block bridge lets the module create and restore caller-owned aliases without PowerShell removing the restored aliases as part of module cleanup. The root module consumes and removes the temporary global variable immediately. It loads configuration/helpers/commands and exports only the eleven documented functions. No new runtime dependency is installed or bundled.
 
-The module version is authoritative; `version.txt` mirrors it in MAJOR.MINOR.PATCH form and the integration test checks synchronization. Current version is 0.3.0.
+The module version is authoritative; `version.txt` mirrors it in MAJOR.MINOR.PATCH form and the integration test checks synchronization. Current milestone version is 0.4.0.
+
+All original code, documentation code examples, and AGENTS.md use GPL-3.0-or-later; original documentation prose uses CC-BY-4.0. Incorporated palettes/icons retain MIT notices. The manifest exposes the official GPL LicenseUri and scoped SPDX metadata. The local source archive builder in build/package.ps1 includes source, both official legal texts, scope and third-party notices, and retained upstream licenses while excluding generated binaries and independently installed dependencies. See [licensing and future WinGet packaging](licensing.md).
 
 `commands/shell/` handles shell discovery and environment state. `commands/system/` retrieves Windows inventory. `commands/process/` implements process matching and periodic display. `commands/network/` remains reserved. `native/` contains the Windows color-launcher source, and ignored `bin/.generated/` stores locally compiled launchers. No prebuilt executable is bundled.
 

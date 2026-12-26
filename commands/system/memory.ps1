@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 function free {
     $tokens=$args
     Invoke-UnixPSCommand 'free' -Invocation $MyInvocation -Body {

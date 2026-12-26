@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 function ConvertTo-UnixPSBytes([double]$Bytes) {
     $units = @('B','KiB','MiB','GiB','TiB','PiB'); $index = 0
     while ([Math]::Abs($Bytes) -ge 1024 -and $index -lt $units.Count-1) { $Bytes /= 1024; $index++ }

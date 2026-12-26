@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Themes
 
 UnixPS bundles Default, Catppuccin Mocha, Dracula, and Nord. Themes supply semantic foreground colors; they do not install a terminal scheme, set a background, or edit Windows Terminal or Oh My Posh. The owner's `Appearance.Theme = 'Catppuccin'` remains configured and resolves to Catppuccin Mocha.

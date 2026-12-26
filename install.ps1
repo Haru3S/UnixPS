@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 [CmdletBinding(SupportsShouldProcess)]
 param([string]$ProfilePath = $PROFILE.CurrentUserCurrentHost)
 $ErrorActionPreference='Stop'

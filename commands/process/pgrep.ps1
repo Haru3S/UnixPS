@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 function pgrep {
     $tokens=$args
     Invoke-UnixPSCommand 'pgrep' -Invocation $MyInvocation -Body {

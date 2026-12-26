@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 function Get-UnixPSWidth {
     try { if ($Host.UI.RawUI.WindowSize.Width -gt 0) { return [Math]::Max(20, $Host.UI.RawUI.WindowSize.Width) } } catch { }
     80

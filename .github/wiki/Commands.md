@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 AND GPL-3.0-or-later -->
 # Commands
 
 UnixPS uses PowerShell syntax with a subset of conventional Unix options. Flags are case sensitive. Combined flags such as `pgrep -ilx` work. Value options support `--name=value`, `--name value`, and attached short values. `--` ends UnixPS option parsing. Quote arguments containing spaces, regular expressions, or PowerShell metacharacters.

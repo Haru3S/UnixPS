@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # ScriptsToProcess runs in the caller's session. Keep alias ownership there so
 # Remove-Module cannot remove aliases restored by OnRemove. The bridge is consumed
 # immediately by the root module; no helper function or variable remains exported.

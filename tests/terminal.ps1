@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 param([ValidateSet('Color','Watch','Cancel')][string]$Mode='Color')
 $ErrorActionPreference='Stop'
 Import-Module "$PSScriptRoot/../UnixPS.psd1" -NoClobber -DisableNameChecking -ArgumentList Native

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Local development records
 /docs/reports/
 /CHANGELOG.md
@@ -6,6 +7,7 @@
 /tests/.tmp-*/
 /TestResults.xml
 /bin/.generated/
+/dist/
 *.unixps.json
 *.unixps.tmp
 

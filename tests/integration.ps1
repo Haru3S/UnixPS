@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Isolated current-process tests: no live profile or persistent configuration edits.
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 function Invoke-UnixPSCommand {
     param($Name, [scriptblock]$Body, $Invocation)
     $global:LASTEXITCODE = 0

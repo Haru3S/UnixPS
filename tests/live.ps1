@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Optional read-only Windows provider validation; run in a normal local session.
 $ErrorActionPreference='Stop'
 Import-Module (Join-Path $PSScriptRoot '../UnixPS.psd1') -Force -NoClobber -DisableNameChecking

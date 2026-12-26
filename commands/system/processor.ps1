@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 function lscpu {
     $tokens=$args
     Invoke-UnixPSCommand 'lscpu' -Invocation $MyInvocation -Body {

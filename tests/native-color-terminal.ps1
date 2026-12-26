@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Run in a disposable ANSI terminal process with NO_COLOR absent initially.
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 function Get-UnixPSDeviceProperties($Devices, [string[]]$Keys) {
     if (-not $Devices.Count) { return @{} }
     $values=@{}

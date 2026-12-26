@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Shared by installation scripts only; never loaded into the interactive module.
 function Resolve-UnixPSProfilePath([string]$Path) {
     $resolved=[IO.Path]::GetFullPath($Path)

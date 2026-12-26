@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Windows-only color policy launcher. Normal stdin/stdout/stderr never enter .NET.
 // Settings are compiled per discovered executable/configuration by private/native.ps1.
 using System;

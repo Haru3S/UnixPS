@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Specs map exact, case-sensitive option spellings to canonical names; ':' takes a value.
 function Read-UnixPSArguments {
     param([object[]]$Tokens, [hashtable]$Spec, [switch]$StopAtOperand)

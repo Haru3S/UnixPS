@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 function export {
     $tokens = $args
     Invoke-UnixPSCommand 'export' -Invocation $MyInvocation -Body {

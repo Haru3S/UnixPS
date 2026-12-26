@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 function which {
     $tokens = $args
     Invoke-UnixPSCommand 'which' -Invocation $MyInvocation -Body {

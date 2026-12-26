@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # UnixPS
 
 UnixPS is a Windows-native Unix command compatibility layer for PowerShell that supplements Microsoft Coreutils.
@@ -44,6 +45,10 @@ Use the owner's Source-Footsteps README as the presentation template: centered p
 Keep project context current by replacing outdated information rather than accumulating historical entries.
 
 `docs/reports/` and `CHANGELOG.md` are excluded from Git tracking.
+
+## Licensing
+
+All original code, configuration, tests, installation/packaging scripts, code examples in documentation, and AGENTS.md are GPL-3.0-or-later. Original documentation prose is CC-BY-4.0; AGENTS.md is an explicit exception. Third-party material retains its original terms. See LICENSE.md, licenses/CC-BY-4.0.md, licenses/README.md, and licenses/THIRD-PARTY-NOTICES.md. Preserve full legal wording, upstream notices, copyright statements, and provenance; never invent copyright holders or relicense upstream files. Use SPDX identifiers on original files; mixed prose/code documents use CC-BY-4.0 AND GPL-3.0-or-later with these scope boundaries. Include applicable license/scope/notices and required source/build materials in packages; re-audit any newly bundled dependency. Future WinGet metadata must reflect these boundaries. Keep legal documents in readable Markdown without code fences.
 
 ## Git
 

@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Native Coreutils Color Launchers
 
 Unix mode adds automatic terminal colors to color-capable Coreutils commands without putting a PowerShell function between native pipeline stages. The validated package supplies ls and grep. Package-supplied dir/vdir share the ls policy when available; they were absent on the validated machine.

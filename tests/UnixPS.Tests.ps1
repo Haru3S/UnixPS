@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 $root=Split-Path $PSScriptRoot -Parent
 $manifest=Join-Path $root 'UnixPS.psd1'
 $originalType=(Get-Alias type).Definition

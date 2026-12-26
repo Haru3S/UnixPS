@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # UnixPS semantic bindings. Palette color names/values live separately in palettes/.
 @{
     Default = @{

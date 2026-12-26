@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Native launcher interoperability tests. No live profile or terminal settings change.
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent

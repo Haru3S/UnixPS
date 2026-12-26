@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 param([ValidateSet('', 'Unix', 'Native')][string]$CommandMode = '')
 Set-StrictMode -Version Latest
 $script:AliasBridge = (Get-Variable -Name __UnixPSAliasBridge -Scope Global -ValueOnly)

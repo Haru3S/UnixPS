@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 * text=auto
 *.ps1 text eol=lf
 *.psm1 text eol=lf
