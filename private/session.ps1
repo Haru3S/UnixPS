@@ -7,6 +7,7 @@ Set-Variable -Name __UnixPSAliasBridge -Scope Global -Value {
     param($Action, $Parameters)
     if ($Action -eq 'Set') { Set-Alias @Parameters }
     elseif ($Action -eq 'Function') { Get-Item -LiteralPath ('Function:'+$Parameters.Name) -ErrorAction SilentlyContinue }
+    elseif ($Action -eq 'Functions') { Get-ChildItem Function: }
     elseif ($Action -eq 'Remove') {
         if (Get-Command Remove-Alias -ErrorAction SilentlyContinue) { Remove-Alias -Name $Parameters.Name -Scope Global -Force }
         else { Remove-Item -LiteralPath ('Alias:'+$Parameters.Name) -Force }

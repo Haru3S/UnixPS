@@ -23,7 +23,11 @@ try {
     Import-Module $manifest -DisableNameChecking -NoClobber
     $launcher=& (Get-Module UnixPS) { $script:CompatibilityState.NativeColor.ls.Launcher }
     Assert-UnixPS ((Get-Alias ls).Definition -eq $launcher) 'Unix mode prefers the native color launcher for ls'
-    Assert-UnixPS ((Get-Alias type).Definition -eq 'UnixPS\type') 'Unix mode resolves type to UnixPS'
+    $resolved=Get-Command type
+    if ($resolved.CommandType -eq 'Alias') { $resolved=$resolved.ResolvedCommand }
+    Assert-UnixPS ($resolved.ModuleName -eq 'UnixPS') 'Unix mode resolves type to UnixPS'
+    $expectedDiscovery=if ($PSVersionTable.PSVersion.Major -le 5) { 10 } else { 11 }
+    Assert-UnixPS (@(Get-Command -Module UnixPS).Count -eq $expectedDiscovery -and (Get-Module UnixPS).ExportedCommands.Count -eq 11) 'module discovery exposes real functions with only the Windows PowerShell AllScope type alias exception'
     Assert-UnixPS ((Get-Command Get-ChildItem).CommandType -eq 'Cmdlet') 'full PowerShell cmdlet names remain available'
     Assert-UnixPS ((Get-Command (Get-Alias ls).Definition).CommandType -eq 'Application') 'native aliases retain executable targets'
     Assert-UnixPS (-not (Get-Variable __UnixPSAliasBridge -Scope Global -ErrorAction SilentlyContinue)) 'session bridge leaves no global helper variable'

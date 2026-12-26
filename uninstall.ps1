@@ -1,14 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 [CmdletBinding(SupportsShouldProcess)]
-param([string]$ProfilePath = $PROFILE.CurrentUserCurrentHost)
+param([string]$ProfilePath = $PROFILE.CurrentUserCurrentHost,[string]$ActivationScript)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'private/profile.ps1')
 $target=Resolve-UnixPSProfilePath $ProfilePath
 $statePath=$target+'.unixps.json'
+$entryPoint=if ($ActivationScript) { [IO.Path]::GetFullPath($ActivationScript) } else { Join-Path $PSScriptRoot 'UnixPS.psd1' }
 if (-not (Test-Path -LiteralPath $statePath)) { return }
 if ((Get-Item -LiteralPath $statePath -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Linked installation state is unsupported.' }
-$state=Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json
-if ($state.Version -ne 1 -or $state.Module -ne (Join-Path $PSScriptRoot 'UnixPS.psd1')) { throw 'Unrecognized UnixPS installation state.' }
+$state=[IO.File]::ReadAllText($statePath) | ConvertFrom-Json
+if ($state.Version -ne 1 -or $state.Module -ne $entryPoint) { throw 'Unrecognized UnixPS installation state.' }
 if (-not (Test-Path -LiteralPath $target)) { throw 'Profile is missing; installation state retained for manual review.' }
 $block=[Convert]::FromBase64String($state.Block)
 if (-not $block.Length) { throw 'Invalid empty installation block.' }

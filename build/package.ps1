@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 [CmdletBinding(SupportsShouldProcess)]
-param([string]$OutputDirectory)
+param([string]$OutputDirectory,[ValidateSet('Source','Runtime')][string]$Kind='Source')
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Split-Path $PSScriptRoot -Parent))
 if (-not $OutputDirectory) { $OutputDirectory=Join-Path $root 'dist' }
@@ -9,16 +9,19 @@ $version=[IO.File]::ReadAllText((Join-Path $root 'version.txt')).Trim()
 if ($version -ne $manifest.ModuleVersion -or $version -notmatch '^\d+\.\d+\.\d+$') { throw 'Package version metadata is not synchronized.' }
 $required=@('LICENSE.md','licenses/CC-BY-4.0.md','licenses/README.md','licenses/THIRD-PARTY-NOTICES.md',
     'themes/licenses/catppuccin-mocha.txt','themes/licenses/dracula.txt','themes/licenses/nord.txt',
-    '.github/assets/LICENSE-tabler-icons.txt','native/coreutils-color.cs','build/package.ps1')
+    '.github/assets/LICENSE-tabler-icons.txt','native/coreutils-color.cs','native/watch-process.cs','private/watch.ps1','build/package.ps1')
 foreach($relative in $required) {
     if (-not (Test-Path -LiteralPath (Join-Path $root $relative) -PathType Leaf)) { throw "Required package license/source file missing: $relative" }
 }
 $paths=[Collections.Generic.SortedSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-foreach($relative in @('.editorconfig','.gitattributes','.gitignore','AGENTS.md','README.md','LICENSE.md','version.txt',
-    'UnixPS.psd1','UnixPS.psm1','config.psd1','install.ps1','uninstall.ps1')) {
+$rootFiles=@('LICENSE.md','version.txt','UnixPS.psd1','UnixPS.psm1','config.psd1','install.ps1','uninstall.ps1')
+if ($Kind -eq 'Source') { $rootFiles+=@('.editorconfig','.gitattributes','.gitignore','AGENTS.md','README.md') }
+foreach($relative in $rootFiles) {
     $null=$paths.Add((Join-Path $root $relative))
 }
-foreach($relative in @('commands','private','native','themes','licenses','build','docs/dev','docs/agents','.github/assets','.github/wiki','tests')) {
+$directories=@('commands','private','native','themes','licenses','packaging','docs/dev','.github/assets','.github/wiki')
+if ($Kind -eq 'Source') { $directories+=@('build','docs/agents','tests') }
+foreach($relative in $directories) {
     $directory=Join-Path $root $relative
     # Select source/document extensions only; tests are flat so fixtures never enter packages.
     $items=if ($relative -eq 'tests') { Get-ChildItem -LiteralPath $directory -File -Force } else { Get-ChildItem -LiteralPath $directory -File -Force -Recurse }
@@ -35,7 +38,7 @@ foreach($path in $paths) {
         $item=Get-Item -LiteralPath (Split-Path $item.FullName -Parent) -Force
     }
 }
-$destination=Join-Path ([IO.Path]::GetFullPath($OutputDirectory)) "UnixPS-$version-source.zip"
+$destination=Join-Path ([IO.Path]::GetFullPath($OutputDirectory)) "UnixPS-$version-$($Kind.ToLowerInvariant()).zip"
 if (-not $PSCmdlet.ShouldProcess($destination,'Create local UnixPS source archive with license notices')) { return }
 $null=[IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($destination))
 Add-Type -AssemblyName System.IO.Compression
@@ -45,9 +48,22 @@ try {
     $stream=[IO.File]::Open($destination,[IO.FileMode]::CreateNew,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
     $created=$true
     $archive=[IO.Compression.ZipArchive]::new($stream,[IO.Compression.ZipArchiveMode]::Create,$true)
+    $inventory=@()
+    $timestamp=[DateTimeOffset]::new(2000,1,1,0,0,0,[TimeSpan]::Zero)
     foreach($path in $paths) {
         $relative=$path.Substring($root.Length+1).Replace('\','/')
-        $null=[IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,$path,"UnixPS/$relative",[IO.Compression.CompressionLevel]::Optimal)
+        if ($Kind -eq 'Runtime' -and $relative -eq 'packaging/README.md') { $relative='README.md' }
+        $entry=$archive.CreateEntry("UnixPS/$relative",[IO.Compression.CompressionLevel]::Optimal)
+        $entry.LastWriteTime=$timestamp
+        $inputStream=[IO.File]::OpenRead($path); $outputStream=$entry.Open()
+        try { $inputStream.CopyTo($outputStream) } finally { $outputStream.Dispose(); $inputStream.Dispose() }
+        $inventory+=([ordered]@{Path=$relative;SHA256=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()})
+    }
+    if ($Kind -eq 'Runtime') {
+        $entry=$archive.CreateEntry('UnixPS/package.json'); $entry.LastWriteTime=$timestamp
+        $writer=[IO.StreamWriter]::new($entry.Open(),[Text.UTF8Encoding]::new($false))
+        try { $writer.Write((([ordered]@{PackageId='UnixPS';Version=$version;Files=$inventory}) | ConvertTo-Json -Depth 6)) }
+        finally { $writer.Dispose() }
     }
 } catch {
     if ($archive) { $archive.Dispose(); $archive=$null }

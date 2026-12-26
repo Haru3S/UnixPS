@@ -147,6 +147,24 @@ InModuleScope UnixPS {
     }
 
     Describe 'Presentation and configuration' {
+        It 'loads an explicit external configuration without rewriting the checkout' {
+            $savedPath=$script:ConfigurationPath; $savedTheme=$script:Theme; $savedInfo=$script:ThemeInfo
+            $path=Join-Path $script:UnixPSRoot 'config.psd1'; $original=[IO.File]::ReadAllBytes($path)
+            $external=Join-Path $TestDrive 'external-config.psd1'
+            [IO.File]::WriteAllText($external,([IO.File]::ReadAllText($path).Replace("Theme = 'Catppuccin'","Theme = 'Nord'")))
+            try {
+                $script:ConfigurationPath=$external
+                (Read-UnixPSConfiguration).Appearance.Theme | Should Be Nord
+                $script:ThemeInfo.Name | Should Be Nord
+                [Convert]::ToBase64String([IO.File]::ReadAllBytes($path)) | Should Be ([Convert]::ToBase64String($original))
+            } finally { $script:ConfigurationPath=$savedPath; $script:Theme=$savedTheme; $script:ThemeInfo=$savedInfo }
+        }
+        It 'retains import phase measurements when private configuration probes run later' {
+            $before=$script:StartupTimings | ConvertTo-Json -Compress
+            $null=Read-UnixPSConfiguration
+            ($script:StartupTimings | ConvertTo-Json -Compress) | Should Be $before
+            $script:StartupTimings.ConfigurationAndThemeMs -ge 0 | Should Be $true
+        }
         It 'keeps help canonical while accepting the alternate spelling' {
             $help=free --help --colour=never | Out-String
             $help | Should Match '--color=WHEN'

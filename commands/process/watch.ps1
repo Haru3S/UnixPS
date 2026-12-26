@@ -18,23 +18,48 @@ function watch {
         $esc=[char]27; $iteration=0
         $cursorWasVisible=$true
         if ($interactive) { try { $cursorWasVisible=[Console]::CursorVisible } catch { } }
+        $native=$null; $activeNative=$null
+        if ($interactive -and $command -isnot [scriptblock]) {
+            $resolved=Get-Command -Name $command -ErrorAction Stop
+            if ($resolved.CommandType -eq 'Alias') { $resolved=$resolved.ResolvedCommand }
+            if ($resolved.CommandType -eq 'Application' -and [IO.Path]::GetExtension($resolved.Source) -ieq '.exe') { $native=$resolved.Source }
+        }
+        $frame=@{Width=-1;Height=-1;Text=$null}; $output=''; $controlCWasInput=$null
         try {
+            if ($native) { $controlCWasInput=[Console]::TreatControlCAsInput; [Console]::TreatControlCAsInput=$true }
             if ($interactive) { [Console]::Write("$esc[?1049h$esc[?25l") }
             do {
                 $iteration++
-                $output=(& $command @child 2>&1 | Out-String -Width (Get-UnixPSWidth)) -replace '\x1b\[[0-?]*[ -/]*[@-~]',''
+                $title=if ($p.Options['no-title']) { '' } else { "Every ${interval}s: $command   $(Get-Date -Format T)" }
+                if ($native) {
+                    $activeNative=New-UnixPSWatchProcess $native $child
+                    while(-not $activeNative.IsCompleted) {
+                        Write-UnixPSWatchFrame $frame $output $title
+                        if (Test-UnixPSWatchQuit) { return }
+                        Start-Sleep -Milliseconds 50
+                    }
+                    $global:LASTEXITCODE=$activeNative.ExitCode
+                    $output=$activeNative.Finish()
+                    $activeNative.Dispose(); $activeNative=$null
+                } else { $output=(& $command @child 2>&1 | Out-String -Width (Get-UnixPSWidth)) }
+                $output=$output -replace '\x1b\[[0-?]*[ -/]*[@-~]',''
                 if ($interactive) {
-                    $height=[Math]::Max(1,[Console]::WindowHeight-2)
-                    [Console]::Write("$esc[H$esc[2J")
-                    if (-not $p.Options['no-title']) { [Console]::WriteLine("Every ${interval}s: $command   $(Get-Date -Format T)") }
-                    $lines=@($output -split '\r?\n' | Select-Object -First $height)
-                    foreach($line in $lines) { [Console]::WriteLine($line.Substring(0,[Math]::Min($line.Length,[Math]::Max(1,(Get-UnixPSWidth)-1)))) }
-                    if ([Console]::KeyAvailable -and [Console]::ReadKey($true).Key -eq 'Q') { break }
+                    Write-UnixPSWatchFrame $frame $output $title -Force
+                    if (Test-UnixPSWatchQuit) { break }
                 } else { $output.TrimEnd() }
                 if ($count -and $iteration -ge $count) { break }
-                Start-Sleep -Milliseconds ([int]($interval*1000))
+                if ($interactive) {
+                    $deadline=[DateTime]::UtcNow.AddSeconds($interval)
+                    while([DateTime]::UtcNow -lt $deadline) {
+                        if (Test-UnixPSWatchQuit) { return }
+                        Write-UnixPSWatchFrame $frame $output $title
+                        Start-Sleep -Milliseconds 50
+                    }
+                } else { Start-Sleep -Milliseconds ([int]($interval*1000)) }
             } while ($true)
         } finally {
+            if ($activeNative) { $activeNative.Dispose() }
+            if ($null -ne $controlCWasInput) { [Console]::TreatControlCAsInput=$controlCWasInput }
             if ($interactive) {
                 $cursor=if ($cursorWasVisible) { "$esc[?25h" } else { "$esc[?25l" }
                 [Console]::Write("$cursor$esc[?1049l")
