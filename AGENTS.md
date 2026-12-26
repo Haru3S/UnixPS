@@ -133,3 +133,18 @@ The project should not remain indefinitely in `0.x.x` development. Once its foun
 Reaching `1.0.0` does not imply feature completeness, the end of development, or public availability.
 
 Subsequent development continues through normal semantic version increments.
+
+## Documentation Audience and Language
+
+Public-facing documentation, including README.md and .github/wiki/, must be written for users and developers.
+
+- Use neutral, professional, product-oriented language.
+- Describe actual functionality, configuration, architecture, requirements, and limitations.
+- Do not refer to the owner, owner approval, agent instructions, Codex, internal conversations, or development authorization.
+- Do not expose internal development workflows or decision-making history unless technically relevant.
+- Keep developer documentation focused on implementation and maintenance rather than agent interactions.
+- Reserve agent-specific terminology, owner decisions, authorization boundaries, and continuity information for AGENTS.md, docs/agents/, and internal reports.
+- Do not conceal genuine technical limitations when removing internal terminology.
+- Review existing public-facing documentation for compliance whenever documentation is created or revised.
+
+Documentation must remain useful and understandable independently of the conversations or agents involved in developing UnixPS.
