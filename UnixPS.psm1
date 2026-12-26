@@ -1,8 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-param([ValidateSet('', 'Unix', 'Native')][string]$CommandMode = '', [string]$ConfigurationPath = '')
+param([string]$CommandMode = '', [string]$ConfigurationPath = '')
 Set-StrictMode -Version Latest
 $script:AliasBridge = (Get-Variable -Name __UnixPSAliasBridge -Scope Global -ValueOnly)
 Remove-Variable -Name __UnixPSAliasBridge -Scope Global
+# Validate after consuming the caller bridge. Parameter-binding validation runs
+# before the module body and would strand it, preventing the next valid import.
+if ($CommandMode -notin @('', 'Unix', 'Native')) {
+    throw 'UnixPS: CommandMode must be Unix or Native.'
+}
 $script:UnixPSRoot = $PSScriptRoot
 $script:ConfigurationPath = $ConfigurationPath
 $script:StartupTimings = [ordered]@{

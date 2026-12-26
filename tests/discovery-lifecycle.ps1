@@ -9,6 +9,15 @@ function Assert-Discovery($Condition, $Message) {
 }
 $original = Get-Alias type -Scope Global
 try {
+    foreach ($arguments in @(@('Invalid'), @('Native', (Join-Path $PSScriptRoot '.missing-configuration.psd1')))) {
+        $caught = $false
+        try { Import-Module $manifest -NoClobber -DisableNameChecking -ArgumentList $arguments -ErrorAction Stop }
+        catch { $caught = $true }
+        Assert-Discovery ($caught -and -not (Get-Variable __UnixPSAliasBridge -Scope Global -ErrorAction SilentlyContinue)) 'failed import rejects invalid input without stranding the session bridge'
+    }
+    Import-Module $manifest -NoClobber -DisableNameChecking -ArgumentList Native
+    Assert-Discovery ((Get-Module UnixPS).ExportedCommands.Count -eq 12) 'a valid import recovers after failed initialization'
+    Remove-Module UnixPS
     Import-Module $manifest -NoClobber -DisableNameChecking
     $expected = if ($PSVersionTable.PSVersion.Major -le 5) {
         11
