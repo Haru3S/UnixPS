@@ -58,6 +58,10 @@ Run the installer in the PowerShell host you intend to use:
 
 The installer appends a marked import block to `$PROFILE.CurrentUserCurrentHost`, preserving existing profile contents, Coreutils integration, and Oh My Posh initialization. It does not change PATH or execution policy. If script execution is disabled, review your existing PowerShell policy before importing.
 
+### Runtime Package
+
+The local runtime archive provides versioned per-user installation with configuration stored separately from package files. Install and optional profile activation are separate actions; upgrades preserve configuration and activation bytes. Rollback, recovery, and removal are available through the package manager. See [runtime installation and distribution](docs/dev/distribution.md). No WinGet package or remote release is published by this milestone.
+
 ### Uninstalling
 
 Run in the same PowerShell host used for installation:
@@ -125,6 +129,8 @@ Import-Module "$HOME\.unixps\UnixPS.psd1" -Force -NoClobber -DisableNameChecking
 
 Existing functions are masked rather than overwritten with `-NoClobber`. Unloading restores aliases still owned by UnixPS and preserves later user edits. Constant and caller-local aliases can retain priority.
 
+Unconflicted UnixPS commands now import as real module functions, so `Get-Command -Module UnixPS` exposes all eleven in the ordinary PowerShell 7 session. Windows PowerShell 5.1 retains an alias for its built-in `AllScope` `type` command and exposes ten; `(Get-Module UnixPS).ExportedCommands` and module-qualified invocation retain all eleven. Caller-created conflicts can hide further names under normal PowerShell precedence.
+
 Coreutils aliases target executables, preserving native argument handling, exit codes, and supported byte pipelines. Color-capable commands use a small native launcher; other commands stay direct. No PowerShell wrapper function or input rewriting is added.
 
 ### Appearance
@@ -157,7 +163,7 @@ Native launchers use child-only theme palettes when no existing `LS_COLORS`/`GRE
 - UnixPS implements a documented subset of Unix behavior; unsupported options produce errors.
 - Empty environment values are rejected for Windows PowerShell 5.1 compatibility. Use `unset` to remove variables.
 - `pgrep` uses .NET regular expressions, excludes the current host, and cannot match inaccessible command lines.
-- `watch` directly invokes commands rather than interpreting shell strings. Use script blocks for PowerShell expressions and `-n 0.5` or quoted `'-n0.5'` for decimal intervals. Resizing and long-running child cancellation still need broader validation.
+- `watch` repaints on terminal resize and supports Q/Ctrl+C cancellation of direct native exe snapshots and their owned descendants. Script blocks keep caller-session semantics; Q/resize polling waits while a script block is blocked, and ordinary host Ctrl+C remains available. Use `-n 0.5` or quoted `'-n0.5'` for decimal intervals. See [watch lifecycle and limits](docs/dev/watch.md).
 - Hardware output uses reported Windows data. Complex storage layouts need broader validation; missing PCI addresses and segments are never inferred. PCI records sort by numeric bus/device/function, with unknown addresses last.
 - Unusual dynamic invocation or custom hosts can require `--plain` or explicit color. Default contrast depends on the terminal palette; RGB themes need truecolor support.
 
@@ -167,15 +173,14 @@ Run the parser checks, Pester suite, and integration checks from the repository:
 
 ```powershell
 .\tests\run.ps1
-.\tests\integration.ps1
-.\tests\native-color.ps1
+.\tests\run.ps1 -Extended
 ```
 
-The suite runs under Windows PowerShell 5.1 and PowerShell 7.7.1. Native host byte pipelines require 7.4+; launcher handle forwarding is tested independently on both hosts. Optional read-only provider comparisons are in `tests/live.ps1`; terminal checks are in `tests/terminal.ps1`, `tests/native-color-terminal.ps1`, and `tests/theme-terminal.ps1`.
+The extended suite adds native interoperability, module lifecycle, legal/source integrity, package install/upgrade/recovery/removal, watch ownership, and actual ConPTY resize/cancellation checks in isolated child hosts. The suite runs under Windows PowerShell 5.1 and PowerShell 7.7.1. Native host byte pipelines require 7.4+; launcher handle forwarding is tested independently on both hosts. Optional read-only provider comparisons are in `tests/live.ps1`; color/theme terminal checks are in `tests/terminal.ps1`, `tests/native-color-terminal.ps1`, and `tests/theme-terminal.ps1`.
 
 See [architecture and validation](docs/dev/architecture.md) for implementation details. The [command guide](.github/wiki/Commands.md) is stored locally for possible future wiki publication. Development reports and `CHANGELOG.md` remain local and excluded from Git.
 
-Create a local source archive with `.\build\package.ps1`; validate licensing and archive contents with `.\tests\licensing.ps1`. Packages include source, legal texts, and required notices. See [licensing and future WinGet packaging](docs/dev/licensing.md).
+Create local archives with `.\build\package.ps1 -Kind Source` or `-Kind Runtime`. Both retain required source/legal material and notices; runtime excludes development infrastructure. See [distribution design](docs/dev/distribution.md), [licensing](docs/dev/licensing.md), and [startup benchmark methodology](docs/dev/performance.md).
 
 ## ⚖️ Licensing
 

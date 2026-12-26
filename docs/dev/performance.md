@@ -1,0 +1,59 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 AND GPL-3.0-or-later -->
+# Startup performance and module discovery
+
+The owner observed total profile loading change from 814 ms to 2108 ms. Those uncontrolled observations include other components and do not establish UnixPS's contribution. The measurements below isolate UnixPS under NoProfile; Oh My Posh and other profile initialization are not invoked.
+
+## Reproducible method
+
+```powershell
+.\tests\benchmark-startup.ps1 -Samples 5 -MeasureCompilation -OutputPath .\docs\reports\startup.json
+```
+
+Run separately with Windows PowerShell 5.1 and PowerShell 7.7.1. ModuleRoot can select an isolated checkout. Each sample starts the same host with NoProfile/NonInteractive, times only Import-Module using Stopwatch, removes it, and times a second import in that process. Both Unix and Native modes are measured. Raw JSON retains every sample and phase probe. Host process creation is excluded.
+
+"Fresh" means a new process/runspace, not flushed OS filesystem caches. "Warm" means reimport in that same process. Existing native color-launcher cache entries are retained and prewarmed for comparison. No system cache flush/reboot, live profile modification, or persistent discovery cache is involved. MeasureCompilation separately builds one ls launcher into an isolated empty cache and times its next cache hit; that cost is not folded into cached-import timing. The probe cleans its own fixtures after children exit.
+
+For the final comparison, an isolated git archive of the owner's exact baseline **11bc1be** was prewarmed, then five samples per mode were collected sequentially for baseline and candidate, first on 5.1 then 7.7.1. Do not run competing tests while collecting results. Machine/background-load variance remains; these are single-machine medians, not a universal startup guarantee. Raw final data are locally ignored startup-baseline/after-5/7-paired.json files under docs/reports.
+
+## Measured results
+
+Milliseconds, median of five:
+
+| Host / mode | Baseline fresh | Candidate fresh | Baseline warm | Candidate warm |
+| --- | ---: | ---: | ---: | ---: |
+| Windows PowerShell 5.1 / Native | 647.43 | 622.96 | 222.17 | 250.58 |
+| Windows PowerShell 5.1 / Unix | 1506.93 | 1134.26 | 818.01 | 458.60 |
+| PowerShell 7.7.1 / Native | 495.72 | 505.31 | 236.10 | 236.72 |
+| PowerShell 7.7.1 / Unix | 1248.95 | 980.78 | 818.94 | 520.16 |
+
+Unix fresh imports improved **24.7%** on 5.1 and **21.5%** on 7.7.1; warm reimports improved about **43.9%** and **36.5%**. Native measurements were mixed: fresh 5.1 improved about 24 ms, warm 5.1 increased about 28 ms, and 7.7.1 changed by about +10 ms fresh / +1 ms warm. Do not claim a consistent Native-mode speedup or attribute the owner's earlier profile totals to these changes.
+
+An isolated ls cache-miss compilation measured 394.83 ms versus 2.51 ms for its cache hit on 5.1, and 410.24 ms versus 4.32 ms on 7.7.1. These are one trial per host, not medians. First import with uncached launcher settings pays compilation for each eligible installed command; cached-import figures do not represent that first-use cost. The existing generated-binary cache has a measured benefit and remains; no new persistent config/theme/executable-discovery cache was justified.
+
+## Phase profiling and implementation decisions
+
+Actual candidate Unix import phase medians:
+
+| Phase | 5.1 ms | 7.7.1 ms |
+| --- | ---: | ---: |
+| Helper definitions | 111.90 | 124.21 |
+| Configuration data/validation | 101.15 | 23.76 |
+| Theme resolution | 91.23 | 94.48 |
+| Configuration plus theme (aggregate) | 204.68 | 126.99 |
+| Command registration | 114.23 | 128.74 |
+| Native executable discovery | 223.94 | 266.12 |
+| Native color-launcher cache lookup/initialization | 82.36 | 61.60 |
+| Native alias registration | 145.13 | 86.55 |
+| Compatibility initialization (aggregate) | 548.42 | 493.10 |
+
+Aggregate rows overlap their components; medians are independent, so summing columns is not a reliable total. Stopwatch instrumentation captures import phases in private StartupTimings; later configuration probes do not overwrite them. Baseline has no intrinsic phase instrumentation. Separate warm discovery probes fell from 423.89 to 151.05 ms on 5.1 and 496.88 to 221.59 ms on 7.7.1; these are not directly interchangeable with fresh-import phase timings.
+
+The measured discovery cost justified validating PATH first and using native RegistryKey reads instead of a provider/property pipeline for every installed program. Executable ProductName validation remains. Caller functions/aliases are snapshotted once during compatibility initialization and discarded, replacing repeated lookup misses. Command file enumeration uses .NET with deterministic registration order. Theme/config validation remains eager, with centralized upstream data and early migration errors. Deferring it would move errors into normal command use for little demonstrated gain.
+
+Native aliases remain executable targets and initialize eagerly. A lazy PowerShell wrapper would change command type, native argument binding and byte-pipeline behavior; that tradeoff was not adopted. Interactive watch's managed native helper is compiled lazily on first use, keyed by its source and retained only in process memory. No startup Add-Type compile or new external runtime dependency is introduced.
+
+## Discovery ownership
+
+Previously Unix mode installed same-name aliases before NoClobber completed importing the public functions. The module export table held eleven functions while Get-Command -Module UnixPS returned zero. Unconflicted functions now import normally. Ordinary 7.7.1 Unix sessions expose all eleven; 5.1 exposes ten because its AllScope type alias must retain the established safe compatibility path. Native mode naturally retains its built-in type shadow, and caller-local/constant aliases or caller function conflicts can hide additional names. ExportedCommands and module-qualified calls retain eleven.
+
+No introspection cmdlet is overridden, no input rewriting is used, and caller conflicts/restoration remain reversible. tests/discovery-lifecycle.ps1 and integration fixtures cover Force reimport, module-qualified calls under conflicts, module ownership, original alias options, later user edits, both modes and native pipelines. Performance changes are maintained within the existing 0.4.0 milestone.

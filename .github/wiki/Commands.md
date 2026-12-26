@@ -64,7 +64,7 @@ watch -n 0.5 --count 4 { Get-Process | Sort-Object CPU -Descending | Select-Obje
 watch --count 1 powershell.exe -NoProfile -Command 'Get-Date'
 ```
 
-The interval is a delay after each completed invocation, between 0.1 and 86400 seconds. Interactive mode refreshes the alternate screen, recalculates dimensions, and restores cursor visibility and the main screen in `finally`. Press Q between refreshes or use Ctrl+C. Key polling occurs after command completion; a long-running child delays refresh and Q handling. Noninteractive use requires `--count`; snapshots go to the success stream. Child output is collected as text and CSI sequences are stripped. Full-screen mode uses terminal APIs and should be invoked directly rather than embedded in a PowerShell pipeline. Forced host termination cannot guarantee terminal restoration.
+The interval is a delay after each completed invocation, between 0.1 and 86400 seconds. Interactive mode repaints the complete cached snapshot when the terminal changes size. Direct native exe snapshots run in owned Windows Job Objects, so Q/Ctrl+C can cancel a long-running snapshot and its ordinary descendants without terminating unrelated processes. Cursor visibility, main-screen state, and temporary Ctrl+C input mode are restored in `finally`. Native text uses the host output encoding and merged stderr; CSI styling is stripped. Child stdin is NUL, so interactive prompts are unsupported. Script blocks/functions/scripts keep caller-session semantics: while one is blocked, Q/resize polling waits and ordinary host Ctrl+C remains available. Noninteractive use requires `--count`; snapshots go to the success stream. This is text capture, not byte transport. Full-screen mode should be invoked directly; forced host termination cannot guarantee restoration. See [watch lifecycle](../../docs/dev/watch.md).
 
 ## Status and Output
 
@@ -75,6 +75,7 @@ UnixPS sets `$LASTEXITCODE` without exiting the session:
 | `0` | Success. |
 | `1` | Missing `which`/`type` match, or no `pgrep` match. |
 | `2` | Argument, regex, or provider error. |
+| `130` | Ctrl+C handled during an interactive direct-native watch snapshot. |
 
 `watch` retains the last native child's status where applicable. Inspect `$LASTEXITCODE` immediately; later native commands can replace it. Error records use PowerShell's error stream. `$ErrorActionPreference = 'Stop'` converts them to terminating errors. A nonterminating error's effect on `$?` depends on PowerShell function/pipeline semantics, so scripts should use the documented status explicitly.
 

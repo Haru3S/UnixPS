@@ -12,10 +12,11 @@ The module manifest supplies PSData.LicenseUri pointing at the official GPL v3 p
 ```powershell
 .\build\package.ps1 -WhatIf
 .\build\package.ps1
+.\build\package.ps1 -Kind Runtime
 .\tests\licensing.ps1
 ```
 
-The builder creates ignored `dist/UnixPS-<version>-source.zip`, with a `UnixPS/` root, original source/tests/build scripts, configuration, guides, assets, both official licenses, scope, third-party notices, and all retained MIT notices. It includes hidden .github assets explicitly instead of relying on Compress-Archive's treatment of hidden directories. It refuses missing required notices/source, linked inputs, mismatched versions, and overwriting an existing archive. It uses installed .NET ZIP APIs, not an added packaging dependency.
+The builder creates ignored `dist/UnixPS-<version>-source.zip` or `-runtime.zip`, with a `UnixPS/` root. Source includes development/test/build material; runtime excludes that infrastructure while retaining runtime sources, native helper source/build logic, guides/assets, both official licenses, scope, third-party notices and all MIT notices. It includes hidden .github assets explicitly, fixes ZIP timestamps/order for same-host reproducibility, and uses installed .NET ZIP APIs. Runtime inventory hashes verify file integrity but are not publisher signatures. Missing required notices/source, links, mismatched versions and overwrites are refused. See [payload/lifecycle design](distribution.md).
 
 The allowlist excludes .git, local reports/changelog, installation state, test fixtures, generated native launchers, and externally installed dependencies. New source directories/extensions require an explicit package inventory update. Always inspect an archive's contents before distribution; the builder does not publish, install, or upload it. Include the corresponding source and build scripts when distributing original compiled launchers and satisfy the GPL's applicable source-conveyance requirements. A future binary-only installer needs a separate compliance review; an arbitrary upstream source link alone is not a substitute for required Corresponding Source.
 
