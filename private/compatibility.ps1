@@ -59,11 +59,18 @@ function Set-UnixPSCommandAlias($Name, $Target) {
 }
 
 function Initialize-UnixPSCompatibility {
-    $script:CompatibilityState=@{ Owner=[guid]::NewGuid().ToString('N'); Aliases=[System.Collections.Generic.List[object]]::new(); Coreutils=@(); Functions=@() }
+    $script:CompatibilityState=@{ Owner=[guid]::NewGuid().ToString('N'); Aliases=[System.Collections.Generic.List[object]]::new(); Coreutils=@(); Functions=@(); NativeColor=@{} }
     if ($script:Config.Compatibility.CommandMode -eq 'Native') { return }
     try {
         $script:CompatibilityState.Coreutils=@(Find-UnixPSCoreutils)
-        foreach ($command in $script:CompatibilityState.Coreutils) { Set-UnixPSCommandAlias $command.BaseName $command.FullName }
+        foreach ($command in $script:CompatibilityState.Coreutils) {
+            $target=$command.FullName
+            if ($command.BaseName -in @('ls','dir','vdir','grep')) {
+                $target=New-UnixPSNativeColorLauncher $command.BaseName $command.FullName
+                $script:CompatibilityState.NativeColor[$command.BaseName]=[pscustomobject]@{Target=$command.FullName;Launcher=$target}
+            }
+            Set-UnixPSCommandAlias $command.BaseName $target
+        }
         # An alias to a module-qualified function remains usable with -NoClobber imports.
         foreach ($name in @('which','type','export','unset','free','lscpu','lsblk','lsusb','lspci','pgrep','watch')) {
             Set-UnixPSCommandAlias $name "UnixPS\$name"

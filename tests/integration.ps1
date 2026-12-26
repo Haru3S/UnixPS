@@ -20,7 +20,8 @@ Remove-Module UnixPS
 function global:ls { 'fixture function' }
 try {
     Import-Module $manifest -DisableNameChecking -NoClobber
-    Assert-UnixPS ((Get-Alias ls).Definition -eq (Join-Path $directory 'ls.exe')) 'Unix mode prefers the native executable'
+    $launcher=& (Get-Module UnixPS) { $script:CompatibilityState.NativeColor.ls.Launcher }
+    Assert-UnixPS ((Get-Alias ls).Definition -eq $launcher) 'Unix mode prefers the native color launcher for ls'
     Assert-UnixPS ((Get-Alias type).Definition -eq 'UnixPS\type') 'Unix mode resolves type to UnixPS'
     Assert-UnixPS ((Get-Command Get-ChildItem).CommandType -eq 'Cmdlet') 'full PowerShell cmdlet names remain available'
     Assert-UnixPS ((Get-Command (Get-Alias ls).Definition).CommandType -eq 'Application') 'native aliases retain executable targets'
@@ -48,7 +49,7 @@ try {
         & (Join-Path $root 'install.ps1') -ProfilePath (Join-Path $fixture 'profile.ps1')
         Remove-Module UnixPS
         . (Join-Path $fixture 'profile.ps1')
-        Assert-UnixPS ((Get-Alias ls).Definition -eq (Join-Path $directory 'ls.exe')) 'isolated profile automatically initializes Unix mode'
+        Assert-UnixPS ((Get-Alias ls).Definition -eq $launcher) 'isolated profile automatically initializes Unix mode'
         Remove-Module UnixPS
         & (Join-Path $root 'uninstall.ps1') -ProfilePath (Join-Path $fixture 'profile.ps1')
         Assert-UnixPS (-not (Test-Path -LiteralPath (Join-Path $fixture 'profile.ps1'))) 'isolated profile installation is reversible'

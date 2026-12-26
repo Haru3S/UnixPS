@@ -5,6 +5,7 @@
 # Isolated validation and installation state
 /tests/.tmp-*/
 /TestResults.xml
+/bin/.generated/
 *.unixps.json
 *.unixps.tmp
 

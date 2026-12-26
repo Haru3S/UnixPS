@@ -74,6 +74,21 @@ Describe 'UnixPS environment state' {
 }
 
 InModuleScope UnixPS {
+    Describe 'Native color initialization failure' {
+        It 'fails clearly and restores preceding aliases when a launcher cannot be built' {
+            $before=(Get-Alias cat -Scope Global).Definition
+            Mock Find-UnixPSCoreutils { @([pscustomobject]@{BaseName='cat';FullName='C:\fixture\cat.exe'},[pscustomobject]@{BaseName='ls';FullName='C:\fixture\ls.exe'}) }
+            Mock New-UnixPSNativeColorLauncher { throw 'fixture compiler unavailable' }
+            $mode=$script:Config.Compatibility.CommandMode
+            try {
+                $script:Config.Compatibility.CommandMode='Unix'
+                $caught=$false
+                try { Initialize-UnixPSCompatibility } catch { $caught=$_.Exception.Message -match 'compiler unavailable' }
+                $caught | Should Be $true
+                (Get-Alias cat -Scope Global).Definition | Should Be $before
+            } finally { $script:Config.Compatibility.CommandMode=$mode }
+        }
+    }
     Describe 'Unix argument parsing' {
         It 'supports combined flags and attached values' {
             $p=Read-UnixPSArguments @('-abn0.5','--color=never','--','-operand') @{a='a';b='b';n='interval:';color='color:'}

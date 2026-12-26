@@ -2,6 +2,7 @@
 *.ps1 text eol=lf
 *.psm1 text eol=lf
 *.psd1 text eol=lf
+*.cs text eol=lf
 *.md text eol=lf
 version.txt text eol=lf
 .gitignore text eol=lf
