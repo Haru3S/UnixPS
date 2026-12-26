@@ -140,9 +140,6 @@ Import-Module "$HOME\.unixps\UnixPS.psd1" -Force -NoClobber -DisableNameChecking
 
 Palettes retain upstream colors, attribution, and licenses. Themes apply semantic foreground colors without changing the terminal background, Windows Terminal settings, or Oh My Posh configuration. See [theme sources, migration, and extension](docs/dev/themes.md).
 
-> [!NOTE]
-> `Volcanic` and `Sakura` were removed. Select a supported theme explicitly; migration errors leave configuration unchanged. `Classic` remains a deprecated alias for Default and warns about its changed appearance.
-
 UnixPS automatically colors direct output in supported terminals. Captures, pipes, redirection, plain output, and JSON remain uncolored. `NO_COLOR` suppresses automatic color; `--color=always` forces styling and `--color=never` disables it. JSON/plain take precedence. `--colour` is an equivalent alias in UnixPS-owned commands; native executable spellings follow the upstream utility.
 
 Human tables share available width and wrap long values. Set `Appearance.Unicode = $false` for ASCII trees and bars.
