@@ -95,3 +95,31 @@ docs(context): update agent continuity
 - Agents may create local commits autonomously within the authorized development scope.
 - Remote pushes, repository publication, and release operations require explicit owner authorization.
 - Do not rewrite existing Git history without owner authorization.
+
+## Versioning
+
+UnixPS follows Semantic Versioning 2.0.0 using the `MAJOR.MINOR.PATCH` format.
+
+- **MAJOR:** Breaking changes to established public interfaces.
+- **MINOR:** New functionality and backward-compatible capabilities.
+- **PATCH:** Backward-compatible bug fixes and refinements.
+
+During `0.x.x` development, interfaces may remain unstable.
+
+The `ModuleVersion` field in `UnixPS.psd1` is the authoritative project version. Synchronize version references in documentation and the changelog when incrementing it.
+
+Increment versions at meaningful development milestones rather than for every commit. Version increments and Git commits are independent.
+
+Agents are authorized to determine appropriate version increments and create local commits without prior approval. Remote pushes remain owner-controlled.
+
+Do not assume that `1.0.0` is the required milestone for public availability.
+
+### Major Development Milestones
+
+Version `1.0.0` represents the consolidation of UnixPS's foundational features into a cohesive, validated implementation.
+
+The project should not remain indefinitely in `0.x.x` development. Once its foundational functionality is sufficiently complete, consolidate and stabilize the existing implementation as `1.0.0`.
+
+Reaching `1.0.0` does not imply feature completeness, the end of development, or public availability.
+
+Subsequent development continues through normal semantic version increments.
