@@ -22,6 +22,8 @@ Alias records retain definitions, descriptions, options, and original module own
 
 Unix command entry points deliberately use `$args` rather than PowerShell's named-parameter binder. `Read-UnixPSArguments` uses an ordinal dictionary for case-sensitive option spellings and canonical options per command. It supports combined short flags, attached/separate values, long values, termination, and stop-at-first-operand for `watch`. It does not perform Unix shell expansion. PowerShell tokenization happens first; decimal values attached to a flag need quoting, or a separating space.
 
+The shared parser normalizes the exact long-option name `colour` to `color` before spec lookup, so both spellings share the existing value parser, validation, and last-option precedence. Specs, internal keys, config, and help remain canonical. Operands after termination, unrelated option values, and child arguments after stop-at-command are not rewritten. Native executables and their native launchers do not use this parser and retain upstream spellings.
+
 `Invoke-UnixPSCommand` initializes status, catches implementation failures, sets `$LASTEXITCODE`, and writes an error record. Commands return success-stream strings, with JSON arrays as the machine format. Help and environment mutation are independent of hardware permissions. Errors do not silently substitute cached or fabricated data.
 
 ## Presentation

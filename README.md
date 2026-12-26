@@ -85,6 +85,8 @@ Coreutils aliases target executables, preserving PowerShell's native argument ha
 
 Commands support `--help`. Information commands support `--json`, `--plain`, `--color=auto|always|never`, and `--verbose`. `watch`, `export`, and `unset` have their own options. See the [command guide](.github/wiki/Commands.md) for supported arguments and Windows differences.
 
+For UnixPS-owned commands that support `--color`, `--colour` is an equivalent alias, including `--colour=always` and `--colour never`. Configuration and help retain the canonical `color` spelling. Native executable arguments keep their upstream spelling and behavior.
+
 ## Appearance
 
 Edit [config.psd1](config.psd1), then reload the module:

@@ -14,7 +14,8 @@ function Read-UnixPSArguments {
         }
         if ($token.StartsWith('--')) {
             $pair = $token.Substring(2).Split([char[]]@('='), 2)
-            $names = @($pair[0]); $attached = if ($pair.Count -eq 2) { $pair[1] } else { $null }
+            $name = if ($pair[0] -ceq 'colour') { 'color' } else { $pair[0] }
+            $names = @($name); $attached = if ($pair.Count -eq 2) { $pair[1] } else { $null }
         } else { $names = @($token.Substring(1).ToCharArray() | ForEach-Object { [string]$_ }); $attached = $null }
         for ($j = 0; $j -lt $names.Count; $j++) {
             $name = [string]$names[$j]

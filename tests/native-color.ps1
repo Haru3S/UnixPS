@@ -108,6 +108,9 @@ class Probe {
     $rawArguments=@('--color=never','raw','space value','','quoted"value','tail\')
     $actual=& $launcher @rawArguments; $expected=& $probe @rawArguments
     Assert-ColorNative ($actual -eq $expected) 'original raw child command line is unchanged when color is explicit'
+    $nativeArguments=@('args','--colour=always','--','--colour','never')
+    $actual=@(& $launcher @nativeArguments); $expected=@(& $probe @nativeArguments)
+    Assert-ColorNative (($actual -join ',') -eq ($expected -join ',')) 'native colour-looking arguments are forwarded without UnixPS spelling normalization'
     $bytes=[byte[]]::new(1048576)
     for($i=0;$i -lt $bytes.Length;$i++) { $bytes[$i]=[byte]($i%256) }
     $copy=Invoke-ColorNativeProcess $launcher 'copy' $bytes $environment

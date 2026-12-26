@@ -22,6 +22,8 @@ private/session.ps1 runs via ScriptsToProcess in caller context and supplies an 
 
 Public entry points pass InvocationInfo to an invocation-local output context. Auto color requires a supported terminal and checks pipeline length, source AST capture/assignment/redirection, and external callers. JSON/plain override all styling; explicit always/never override auto; NO_COLOR suppresses auto. The tool environment inherits NO_COLOR=1 and TERM=dumb; those were changed only inside temporary terminal test children. No global PSStyle rendering preference or unrelated application force-color variable is set. Dynamic/custom-host cases remain conservative and support explicit plain/color options.
 
+UnixPS-owned commands accept --colour as an alias wherever --color is supported. The shared parser normalizes only the exact long-option name before spec lookup; internal keys, configuration, help, and canonical examples remain color. Attached/separate values, validation, last-option precedence, and output are identical. Operands after --, unrelated values, watch child arguments, and native executables are not normalized. Commands without color support still reject both spellings.
+
 Shared formatting allocates column widths by demand, wraps complete values, stacks fields on narrow screens, and applies semantic Catppuccin foreground roles. JSON arrays retain raw values. Widths count characters, not terminal cells.
 
 Hardware changes:
@@ -46,7 +48,7 @@ Restricted CIM queries can be denied. Authorized read-only processes outside tha
 
 ## Validation and Remaining Work
 
-The current suite contains 62 Pester tests, plus standalone integration, native launcher interoperability, optional live provider, and actual ConPTY terminal checks. See docs/reports/native-color-validation.md for the 0.2.1 host-specific results and local commits; earlier reports remain historical.
+The current suite contains 72 Pester tests, all passing on Windows PowerShell 5.1 and PowerShell 7.7.1, plus standalone integration, native launcher interoperability, optional live provider, and actual ConPTY terminal checks. Color spelling tests cover all eight color-capable commands, all modes, validation/termination, canonical help, and JSON/plain precedence. Native interoperability checks on both hosts preserve colour-looking arguments without normalization. See docs/reports/color-spelling-validation.md for current alias validation and docs/reports/native-color-validation.md for the 0.2.1 native-launcher milestone; earlier reports remain historical.
 
 Integration covers both modes, conflicts, full cmdlet access, natural ls -lah, direct native argument equivalence, native statuses, isolated automatic profile initialization, alias/options/module-owner restoration, later user edits, version synchronization, and every byte value through aliases on 7.4+. Fixtures stay under tests/.tmp-* and cleanup validates absolute paths before recursive deletion.
 

@@ -101,6 +101,35 @@ InModuleScope UnixPS {
         It 'accepts a separate long option value' {
             (Read-UnixPSArguments @('--color','always') @{color='color:'}).Options.color | Should Be 'always'
         }
+        It 'normalizes both long color spellings into the same canonical option' {
+            foreach($mode in @('auto','always','never')) {
+                foreach($tokens in @(@("--colour=$mode"),@('--colour',$mode))) {
+                    $parsed=Read-UnixPSArguments $tokens (Get-UnixPSCommonOptions)
+                    $parsed.Options.Count | Should Be 1
+                    $parsed.Options.color | Should Be $mode
+                    $parsed.Options.ContainsKey('colour') | Should Be $false
+                }
+            }
+            (Get-UnixPSCommonOptions).ContainsKey('colour') | Should Be $false
+        }
+        It 'applies ordinary last-option precedence to mixed color spellings' {
+            (Read-UnixPSArguments @('--color=always','--colour=never') (Get-UnixPSCommonOptions)).Options.color | Should Be 'never'
+            (Read-UnixPSArguments @('--colour=never','--color=always') (Get-UnixPSCommonOptions)).Options.color | Should Be 'always'
+        }
+        It 'validates colour aliases identically without making options case insensitive' {
+            foreach($tokens in @(@('--colour'),@('--colour='),@('--colour=invalid'),@('--Colour=auto'))) {
+                $caught=$false; try { Read-UnixPSArguments $tokens (Get-UnixPSCommonOptions) | Out-Null } catch { $caught=$true }
+                $caught | Should Be $true
+            }
+            $caught=$false; try { Read-UnixPSArguments @('--colour=auto') @{help='help'} | Out-Null } catch { $caught=$true }
+            $caught | Should Be $true
+        }
+        It 'does not normalize operands, other option values, or child command arguments' {
+            (Read-UnixPSArguments @('--','--colour=always') (Get-UnixPSCommonOptions)).Operands[0] | Should Be '--colour=always'
+            (Read-UnixPSArguments @('--value','--colour=always') @{value='value:'}).Options.value | Should Be '--colour=always'
+            $parsed=Read-UnixPSArguments @('ls.exe','--colour=never') @{help='help'} -StopAtOperand
+            $parsed.Operands[1] | Should Be '--colour=never'
+        }
         It 'is case sensitive and rejects unknown options' {
             $caught=$false; try { Read-UnixPSArguments @('-H') @{h='human'} | Out-Null } catch { $caught=$true }; $caught | Should Be $true
             $caught=$false; try { Read-UnixPSArguments @('--bad') @{} | Out-Null } catch { $caught=$true }; $caught | Should Be $true
@@ -117,6 +146,11 @@ InModuleScope UnixPS {
     }
 
     Describe 'Presentation and configuration' {
+        It 'keeps help canonical while accepting the alternate spelling' {
+            $help=free --help --colour=never | Out-String
+            $help | Should Match '--color=WHEN'
+            $help | Should Not Match '--colour'
+        }
         It 'validates all five theme palettes' {
             foreach($themeName in @('default','volcanic','sakura','classic','catppuccin')) {
                 $palette=Import-PowerShellDataFile (Join-Path $script:UnixPSRoot "themes/$themeName.psd1")
@@ -320,6 +354,57 @@ InModuleScope UnixPS {
             $rows[-1].Address | Should BeNullOrEmpty
             $text=lspci --plain | Out-String
             ($text.IndexOf('02:01.0') -lt $text.IndexOf('10:00.0')) | Should Be $true
+        }
+    }
+
+    Describe 'Color spelling command equivalence' {
+        BeforeEach {
+            Mock Get-UnixPSCim {
+                param($Class)
+                switch($Class) {
+                    Win32_OperatingSystem { [pscustomobject]@{TotalVisibleMemorySize=8192;FreePhysicalMemory=2048} }
+                    Win32_PageFileUsage { [pscustomobject]@{AllocatedBaseSize=16;CurrentUsage=4} }
+                    Win32_Processor { [pscustomobject]@{Architecture=9;DeviceID='CPU0';Manufacturer='GenuineIntel';Name='Fixture CPU';NumberOfCores=4;NumberOfLogicalProcessors=8;MaxClockSpeed=3500} }
+                    Win32_Volume { @() }
+                }
+            }
+            Mock Get-Disk { [pscustomobject]@{Number=0;Path='WindowsDiskPath0';Size=1GB;FriendlyName='Fixture disk'} }
+            Mock Get-Partition { New-CimInstance -Namespace 'root/Microsoft/Windows/Storage' -ClassName MSFT_Partition -ClientOnly -Property @{DiskId='WindowsDiskId0';PartitionNumber=[uint32]1;Size=[uint64]512MB;AccessPaths=[string[]]@('Z:\')} }
+            Mock Get-Volume { [pscustomobject]@{FileSystemType='NTFS'} }
+            Mock Get-UnixPSDeviceProperties { @{} }
+            Mock Get-PnpDevice { @([pscustomobject]@{InstanceId='USB\VID_1234&PID_ABCD\fixture';FriendlyName='USB fixture';Class='USB';Status='OK'},[pscustomobject]@{InstanceId='PCI\VEN_1234&DEV_ABCD\fixture';FriendlyName='PCI fixture';Class='System';Status='OK'}) }
+            Mock Get-Process { [pscustomobject]@{Id=123;ProcessName='fixture'} }
+        }
+        foreach($mode in @('auto','always','never')) {
+            It "produces identical $mode output and status for every color-capable UnixPS command" {
+                foreach($name in @('which','type','free','lscpu','lsblk','lsusb','lspci','pgrep')) {
+                    [object[]]$operands=@(switch($name) { which { 'powershell' } type { 'type' } pgrep { 'fixture' } })
+                    $canonical=@(& "UnixPS\$name" "--color=$mode" @operands) -join "`n"
+                    $status=$global:LASTEXITCODE
+                    $status | Should Be 0
+                    $alias=@(& "UnixPS\$name" '--colour' $mode @operands) -join "`n"
+                    $alias | Should Be $canonical
+                    $global:LASTEXITCODE | Should Be $status
+                    $alias.Contains([string][char]27) | Should Be ($mode -eq 'always')
+                }
+            }
+        }
+        It 'preserves JSON and plain precedence for both spellings' {
+            foreach($option in @('--plain','--json')) {
+                $canonical=@(free --color=always $option) -join "`n"
+                $alias=@(free --colour=always $option) -join "`n"
+                $alias | Should Be $canonical
+                $alias.Contains([string][char]27) | Should Be $false
+            }
+        }
+        It 'does not introduce color options on commands that do not support them' {
+            foreach($name in @('export','unset','watch')) {
+                & "UnixPS\$name" --color=never --help 2>$null
+                $status=$global:LASTEXITCODE
+                & "UnixPS\$name" --colour=never --help 2>$null
+                $global:LASTEXITCODE | Should Be $status
+                $global:LASTEXITCODE | Should Be 2
+            }
         }
     }
 

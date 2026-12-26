@@ -4,6 +4,8 @@ UnixPS uses PowerShell syntax with a subset of conventional Unix options. Flags 
 
 All commands provide `--help`. Unknown options and extra operands are errors. Information commands also accept `--json`, `--plain`, `--color=auto|always|never`, and `--verbose`. JSON takes precedence over text formatting and contains an array, including for a single result. Numeric memory and storage values in JSON are bytes.
 
+UnixPS-owned commands accept `--colour` as an alias wherever `--color` is supported. Both `--colour=WHEN` and `--colour WHEN` normalize to the canonical `color` option, with identical validation and output. Mixed spellings use the ordinary last-option precedence. Help, examples, and configuration keep `color` canonical. This alias does not add color support to export/unset/watch or change native executable arguments; native spellings follow the utility's upstream interface.
+
 ## Shell
 
 | Command | Supported Options | Operands |
