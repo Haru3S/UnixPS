@@ -39,7 +39,7 @@ Use the owner's Source-Footsteps README as the presentation template: centered p
 
 - `README.md` provides the project overview and essential usage information.
 - `.github/wiki/` contains clear and accessible user-facing technical documentation. Publication remains inactive.
-- Complete GitHub Wiki authoring is reserved for the 1.0.0 consolidation milestone; keep interim updates focused on implemented behavior.
+- Maintain the complete portable Markdown Wiki source as part of the 1.0.0 foundation. Remote Wiki publication and Phoxel Wiki integration remain separate tasks.
 - `docs/dev/` contains technical documentation intended for developers.
 - `docs/agents/context.md` maintains the current project state, established decisions, known limitations, and outstanding work.
 - `docs/reports/` contains detailed agent-generated reports.
@@ -149,3 +149,12 @@ Public-facing documentation, including README.md and .github/wiki/, must be writ
 - Review existing public-facing documentation for compliance whenever documentation is created or revised.
 
 Documentation must remain useful and understandable independently of the conversations or agents involved in developing UnixPS.
+
+## Source Readability and Comments
+
+- Follow .editorconfig and .gitattributes: UTF-8, LF, four-space indentation, final newline, and no trailing source whitespace.
+- Keep control flow, parameter declarations and resource ownership readable. Separate logical statements rather than compressing a function onto one line. Preserve literal strings, command arguments and compatibility behavior when formatting.
+- Comments should explain reasons, non-obvious assumptions, Windows/PowerShell quirks, native ABI requirements, ownership/cleanup, privacy/integrity constraints and relevant limitations. Use NOTE/TODO/FIXME/HACK only when warranted; do not narrate obvious code.
+- Informal language, humor, sarcasm, frustration and occasional profanity are permitted exclusively in first-party source comments when useful. They are optional, must target the technical problem rather than people, and must leave the technical reason understandable. Do not manufacture jokes or poor implementations.
+- Public/developer documentation, CLI help, user-facing errors, changelogs and commit messages remain professional. Preserve attribution, SPDX identifiers and upstream legal material.
+- Keep formatting/commenting changes distinguishable from functional fixes in scoped commits. Validate both supported hosts; source-only formatting may also use token/AST comparisons, without treating those as a replacement for regression tests.
