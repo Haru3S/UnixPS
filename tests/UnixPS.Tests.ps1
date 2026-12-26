@@ -1,0 +1,359 @@
+$root=Split-Path $PSScriptRoot -Parent
+$manifest=Join-Path $root 'UnixPS.psd1'
+$originalType=(Get-Alias type).Definition
+Import-Module $manifest -Force -DisableNameChecking -NoClobber
+
+Describe 'UnixPS module and shell coexistence' {
+    It 'declares eleven exported functions and the correct author' {
+        $data=Test-ModuleManifest $manifest
+        $data.Author | Should Be 'Phoxy Fox'
+        $data.ExportedFunctions.Count | Should Be 11
+    }
+    It 'preserves standard aliases' {
+        (Get-Alias type).Definition | Should Be $originalType
+        (Get-Alias ps).Definition | Should Be 'Get-Process'
+        (Get-Alias kill).Definition | Should Be 'Stop-Process'
+    }
+    It 'provides module-qualified type despite the alias' {
+        (UnixPS\type -t type) | Should Be 'Alias'
+    }
+    It 'shows help for every initial command' {
+        foreach($name in @('which','type','export','unset','free','lscpu','lsblk','lsusb','lspci','pgrep','watch')) {
+            (& "UnixPS\$name" --help | Out-String) | Should Match 'Usage:'
+            $LASTEXITCODE | Should Be 0
+        }
+    }
+    It 'finds external PowerShell without returning aliases' {
+        (UnixPS\which powershell) | Should Match 'powershell.exe$'
+    }
+    It 'reports a missing command and sets status 1' {
+        $out=@(UnixPS\which UNIXPS_MISSING_949779 2>$null)
+        $out.Count | Should Be 0
+        $LASTEXITCODE | Should Be 1
+    }
+    It 'returns parseable discovery JSON' {
+        $data=UnixPS\type --json type | ConvertFrom-Json
+        $data[0].Kind | Should Be 'Alias'
+    }
+    It 'unloads without removing preexisting aliases' {
+        Remove-Module UnixPS
+        (Get-Alias type).Definition | Should Be $originalType
+        Import-Module $manifest -DisableNameChecking -NoClobber
+    }
+    It 'leaves prompt and input-handler definitions untouched' {
+        $beforePrompt=(Get-Command prompt).Definition
+        function global:PSConsoleHostReadLine { 'UnixPS fixture input handler' }
+        try {
+            Remove-Module UnixPS
+            Import-Module $manifest -DisableNameChecking -NoClobber
+            (Get-Command prompt).Definition | Should Be $beforePrompt
+            PSConsoleHostReadLine | Should Be 'UnixPS fixture input handler'
+        } finally { Remove-Item Function:\PSConsoleHostReadLine }
+    }
+}
+
+Describe 'UnixPS environment state' {
+    AfterEach { [Environment]::SetEnvironmentVariable('UNIXPS_TEST_949779',$null,'Process') }
+    It 'changes the current process and stays silent' {
+        @(UnixPS\export 'UNIXPS_TEST_949779=a=b c').Count | Should Be 0
+        [Environment]::GetEnvironmentVariable('UNIXPS_TEST_949779') | Should Be 'a=b c'
+        @(UnixPS\unset UNIXPS_TEST_949779).Count | Should Be 0
+        [Environment]::GetEnvironmentVariable('UNIXPS_TEST_949779') | Should BeNullOrEmpty
+    }
+    It 'validates all names before applying assignments' {
+        UnixPS\export UNIXPS_TEST_949779=value 'bad-name=value' 2>$null
+        $LASTEXITCODE | Should Be 2
+        [Environment]::GetEnvironmentVariable('UNIXPS_TEST_949779') | Should BeNullOrEmpty
+    }
+    It 'rejects unsupported Bash export flags and empty values' {
+        UnixPS\export -f name 2>$null
+        $LASTEXITCODE | Should Be 2
+        UnixPS\export 'UNIXPS_TEST_949779=' 2>$null
+        $LASTEXITCODE | Should Be 2
+    }
+}
+
+InModuleScope UnixPS {
+    Describe 'Unix argument parsing' {
+        It 'supports combined flags and attached values' {
+            $p=Read-UnixPSArguments @('-abn0.5','--color=never','--','-operand') @{a='a';b='b';n='interval:';color='color:'}
+            $p.Options.a | Should Be $true
+            $p.Options.b | Should Be $true
+            $p.Options.interval | Should Be '0.5'
+            $p.Options.color | Should Be 'never'
+            $p.Operands[0] | Should Be '-operand'
+        }
+        It 'accepts a separate long option value' {
+            (Read-UnixPSArguments @('--color','always') @{color='color:'}).Options.color | Should Be 'always'
+        }
+        It 'is case sensitive and rejects unknown options' {
+            { Read-UnixPSArguments @('-H') @{h='human'} } | Should Throw
+            { Read-UnixPSArguments @('--bad') @{} } | Should Throw
+        }
+        It 'rejects missing values and values on flags' {
+            { Read-UnixPSArguments @('--color') @{color='color:'} } | Should Throw
+            { Read-UnixPSArguments @('--plain=yes') @{plain='plain'} } | Should Throw
+            { Read-UnixPSArguments @('--color=invalid') @{color='color:'} } | Should Throw
+        }
+        It 'preserves child command options after the command operand' {
+            $p=Read-UnixPSArguments @('-n1','cmd','--child','-x') @{n='interval:'} -StopAtOperand
+            ($p.Operands -join ',') | Should Be 'cmd,--child,-x'
+        }
+    }
+
+    Describe 'Presentation and configuration' {
+        It 'validates all five theme palettes' {
+            foreach($themeName in @('default','volcanic','sakura','classic','catppuccin')) {
+                $palette=Import-PowerShellDataFile (Join-Path $script:UnixPSRoot "themes/$themeName.psd1")
+                foreach($role in @('Primary','Success','Numeric','Warning','Error','Reference','Secondary','Neutral')) { $palette[$role] | Should Match '^#[A-Fa-f0-9]{6}$' }
+            }
+            (Import-PowerShellDataFile (Join-Path $script:UnixPSRoot 'themes/catppuccin.psd1')).Primary | Should Be '#89B4FA'
+        }
+        It 'respects plain and JSON over forced color' {
+            (Format-UnixPSStyle 'hello' Primary @{plain=$true;color='always'}) | Should Be 'hello'
+            (Format-UnixPSStyle 'hello' Primary @{json=$true;color='always'}) | Should Be 'hello'
+        }
+        It 'emits explicit truecolor and keeps automatic output plain' {
+            (Format-UnixPSStyle 'hello' Primary @{color='always'}).Contains([string][char]27) | Should Be $true
+            (Format-UnixPSStyle 'hello' Primary @{}) | Should Be 'hello'
+        }
+        It 'respects NO_COLOR in auto and permits an explicit always override' {
+            $saved=[Environment]::GetEnvironmentVariable('NO_COLOR')
+            try {
+                [Environment]::SetEnvironmentVariable('NO_COLOR','1','Process')
+                Test-UnixPSColor @{} | Should Be $false
+                Test-UnixPSColor @{color='always'} | Should Be $true
+            } finally { [Environment]::SetEnvironmentVariable('NO_COLOR',$saved,'Process') }
+        }
+        It 'formats binary sizes and zero-total percentages' {
+            ConvertTo-UnixPSBytes 1073741824 | Should Be '1.0 GiB'
+            Format-UnixPSPercent 0 0 | Should Be 'n/a'
+        }
+        It 'supports ASCII trees and bars' {
+            $saved=$script:Config.Appearance.Unicode
+            try {
+                $script:Config.Appearance.Unicode=$false
+                Format-UnixPSTreeName 'part1' $true | Should Be '`-part1'
+                Format-UnixPSBar 1 2 4 | Should Be '##--'
+            } finally { $script:Config.Appearance.Unicode=$saved }
+        }
+        It 'handles narrow tables and numeric alignment' {
+            Mock Get-UnixPSWidth { 20 }
+            $output=@(Write-UnixPSData @([pscustomobject]@{Name='averylongdevicename';Size=12}) @('Name','Size') @{} @('Size'))
+            $output[1] | Should Match '~'
+            $output[1].Length | Should Be 14
+        }
+        It 'serializes an empty result as a JSON array' {
+            ((Write-UnixPSData @() @() @{json=$true}) -replace '\s','') | Should Be '[]'
+        }
+        It 'stacks fields when a table cannot fit' {
+            Mock Get-UnixPSWidth { 20 }
+            $output=@(Write-UnixPSData @([pscustomobject]@{Name='device';Size=123;Type='disk'}) @('Name','Size','Type') @{})
+            $output[0] | Should Be 'Name: device'
+            @($output | Where-Object Length -gt 20).Count | Should Be 0
+        }
+        It 'rejects invalid configuration at import' {
+            Mock Import-PowerShellDataFile { @{Appearance=@{Theme='default';Color='wrong';Icons=$false;Unicode=$true;Verbose=$false};Compatibility=@{StrictArguments=$true;RespectNoColor=$true}} }
+            { Read-UnixPSConfiguration } | Should Throw
+        }
+    }
+
+    Describe 'Windows provider transformations' {
+        Mock Get-UnixPSCim {
+            param($Class)
+            switch ($Class) {
+                Win32_OperatingSystem { [pscustomobject]@{ TotalVisibleMemorySize=8192; FreePhysicalMemory=2048 } }
+                Win32_PageFileUsage { [pscustomobject]@{ AllocatedBaseSize=16; CurrentUsage=4 } }
+                Win32_Processor { [pscustomobject]@{Architecture=9;DeviceID='CPU0';Manufacturer='GenuineIntel';Name='Fixture CPU';NumberOfCores=4;NumberOfLogicalProcessors=8;MaxClockSpeed=3500} }
+            }
+        }
+        It 'uses Windows physical memory and actual pagefile allocation' {
+            $data=free -h --json | ConvertFrom-Json
+            $data[0].Total | Should Be 8388608
+            $data[0].Used | Should Be 6291456
+            $data[1].Total | Should Be 16777216
+            $data[1].Used | Should Be 4194304
+        }
+        It 'supports human and byte output plus extended bars' {
+            (free -h --verbose --plain | Out-String) | Should Match '8.0 MiB'
+            (free -b | Out-String) | Should Match '8388608'
+        }
+        It 'rejects contradictory units and unused operands' {
+            free -hb 2>$null
+            $LASTEXITCODE | Should Be 2
+            lscpu unexpected 2>$null
+            $LASTEXITCODE | Should Be 2
+        }
+        It 'keeps per-socket processor topology' {
+            $data=lscpu --json | ConvertFrom-Json
+            $data[0].LogicalProcessors | Should Be 8
+            $data[0].Cores | Should Be 4
+            $data[0].Architecture | Should Be 'x64'
+        }
+        It 'reports provider errors without invented output' {
+            Mock Get-UnixPSCim { throw 'provider denied' }
+            @(free --json 2>$null).Count | Should Be 0
+            $LASTEXITCODE | Should Be 2
+        }
+    }
+
+    Describe 'Storage and PnP transformations' {
+        Mock Get-Disk { [pscustomobject]@{ Number=0; Path='WindowsDiskPath0'; Size=1GB; FriendlyName='Fixture disk' } }
+        Mock Get-Partition { New-CimInstance -Namespace 'root/Microsoft/Windows/Storage' -ClassName MSFT_Partition -ClientOnly -Property @{ DiskId='WindowsDiskId0'; PartitionNumber=[uint32]1; Size=[uint64]512MB; AccessPaths=[string[]]@('Z:\') } }
+        Mock Get-Volume { [pscustomobject]@{ FileSystemType='NTFS' } }
+        Mock Get-PnpDevice {
+            @([pscustomobject]@{InstanceId='USB\VID_1234&PID_ABCD\fixture';FriendlyName='USB fixture';Class='USB';Status='OK'},[pscustomobject]@{InstanceId='PCI\VEN_1234&DEV_ABCD\fixture';FriendlyName='PCI fixture';Class='System';Status='OK'})
+        }
+        It 'associates partitions with Windows disks and volumes' {
+            $rows=lsblk -f --json | ConvertFrom-Json
+            $rows.Count | Should Be 2
+            $rows[1].Parent | Should Be 'WindowsDiskPath0'
+            $rows[1].FileSystem | Should Be 'NTFS'
+            $rows[1].Mountpoint | Should Be 'Z:\'
+            $rows[1].Size | Should Be 536870912
+        }
+        It 'supports combined filesystem and byte arguments' {
+            (lsblk -fb --plain | Out-String) | Should Match '536870912'
+        }
+        It 'selects present USB and PCI enumerator records' {
+            $usb=lsusb --json | ConvertFrom-Json
+            $pci=lspci --json | ConvertFrom-Json
+            $usb[0].Name | Should Be 'USB fixture'
+            $pci[0].Name | Should Be 'PCI fixture'
+        }
+    }
+
+    Describe 'Process criteria fixtures' {
+        Mock Get-Process {
+            @([pscustomobject]@{Id=101;ProcessName='Fixture'},[pscustomobject]@{Id=102;ProcessName='fixture-long'},[pscustomobject]@{Id=$PID;ProcessName='Fixture'})
+        }
+        It 'combines case-insensitive and exact-name criteria and excludes itself' {
+            $rows=pgrep -ilx --json fixture | ConvertFrom-Json
+            @($rows).Count | Should Be 1
+            $rows[0].Id | Should Be 101
+        }
+        It 'inverts selection while preserving the count meaning' {
+            pgrep -vc '^Fixture$' | Should Be 1
+            $LASTEXITCODE | Should Be 0
+        }
+        It 'does not invent inaccessible command lines for inverse full matching' {
+            Mock Get-UnixPSCim {
+                @([pscustomobject]@{ProcessId=101;Name='fixture.exe';CommandLine='fixture --target'},[pscustomobject]@{ProcessId=102;Name='hidden.exe';CommandLine=$null})
+            }
+            $rows=pgrep -fv --json no-match | ConvertFrom-Json
+            @($rows).Count | Should Be 1
+            $rows[0].Id | Should Be 101
+        }
+    }
+}
+
+Describe 'Process selection and finite watch' {
+    It 'returns zero count and status 1 for no processes' {
+        UnixPS\pgrep -c '^UNIXPS_MISSING_949779$' | Should Be 0
+        $LASTEXITCODE | Should Be 1
+    }
+    It 'rejects malformed regex and unsupported flags' {
+        UnixPS\pgrep '[' 2>$null
+        $LASTEXITCODE | Should Be 2
+        UnixPS\pgrep -u root name 2>$null
+        $LASTEXITCODE | Should Be 2
+    }
+    It 'captures exactly two noninteractive snapshots' {
+        $out=@(UnixPS\watch -n 0.1 --count 2 { 'snapshot' })
+        $out.Count | Should Be 2
+        $out[0] | Should Be 'snapshot'
+    }
+    It 'passes child arguments without shell evaluation' {
+        (UnixPS\watch --count 1 { param($value) $value } 'literal;not-a-command') | Should Be 'literal;not-a-command'
+    }
+    It 'rejects invalid refresh intervals' {
+        UnixPS\watch -n NaN --count 1 { 'bad' } 2>$null
+        $LASTEXITCODE | Should Be 2
+        UnixPS\watch -n0 --count 1 { 'bad' } 2>$null
+        $LASTEXITCODE | Should Be 2
+    }
+    It 'selects process names with combined flags and excludes the host' {
+        $pattern=([Diagnostics.Process]::GetCurrentProcess()).ProcessName
+        $result=UnixPS\pgrep -ilx --json $pattern | ConvertFrom-Json
+        @($result | Where-Object Id -eq $PID).Count | Should Be 0
+    }
+    It 'retains plain text through a PowerShell pipeline and redirection' {
+        $output=UnixPS\which powershell | ForEach-Object { $_ }
+        $output.Contains([string][char]27) | Should Be $false
+        $path=Join-Path $root ('tests/.tmp-'+[guid]::NewGuid().ToString('N'))
+        try {
+            UnixPS\which powershell > $path
+            (Get-Content -LiteralPath $path) | Should Match 'powershell.exe$'
+        } finally { if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path } }
+    }
+    It 'preserves the installed Coreutils text pipeline' {
+        $core='C:\Program Files\coreutils\coreutils.exe'
+        if (-not (Test-Path -LiteralPath $core)) { Set-TestInconclusive 'Local Coreutils installation absent'; return }
+        $before=& $core printf 'unixps\n' | & $core wc -l
+        Remove-Module UnixPS
+        Import-Module $manifest -DisableNameChecking -NoClobber
+        $after=& $core printf 'unixps\n' | & $core wc -l
+        $after.Trim() | Should Be '1'
+        $after | Should Be $before
+    }
+}
+
+Describe 'Isolated current-user profile lifecycle' {
+    BeforeEach {
+        $fixture=Join-Path $root ('tests/.tmp-'+[guid]::NewGuid().ToString('N'))
+        $null=New-Item -ItemType Directory -Path $fixture
+        $profileFile=Join-Path $fixture 'profile.ps1'
+    }
+    AfterEach {
+        $resolved=[IO.Path]::GetFullPath($fixture)
+        $testRoot=[IO.Path]::GetFullPath((Join-Path $root 'tests'))+'\'
+        if (-not $resolved.StartsWith($testRoot,[StringComparison]::OrdinalIgnoreCase)) { throw 'Unsafe fixture cleanup path' }
+        Remove-Item -LiteralPath $resolved -Recurse -Force
+    }
+    It 'restores original UTF-8 bytes and is idempotent' {
+        $bytes=[Text.UTF8Encoding]::new($false).GetBytes("# prompt`n'preserved'")
+        [IO.File]::WriteAllBytes($profileFile,$bytes)
+        & (Join-Path $root 'install.ps1') -ProfilePath $profileFile
+        $once=[IO.File]::ReadAllBytes($profileFile)
+        & (Join-Path $root 'install.ps1') -ProfilePath $profileFile
+        [Convert]::ToBase64String([IO.File]::ReadAllBytes($profileFile)) | Should Be ([Convert]::ToBase64String($once))
+        & (Join-Path $root 'uninstall.ps1') -ProfilePath $profileFile
+        [Convert]::ToBase64String([IO.File]::ReadAllBytes($profileFile)) | Should Be ([Convert]::ToBase64String($bytes))
+        & (Join-Path $root 'uninstall.ps1') -ProfilePath $profileFile
+    }
+    It 'preserves UTF-16 and unrelated edits made after installation' {
+        $encoding=[Text.UnicodeEncoding]::new($false,$true)
+        $original=[byte[]]($encoding.GetPreamble()+$encoding.GetBytes('# existing'))
+        [IO.File]::WriteAllBytes($profileFile,$original)
+        & (Join-Path $root 'install.ps1') -ProfilePath $profileFile
+        $addition=$encoding.GetBytes("`r`n# later edit")
+        [IO.File]::WriteAllBytes($profileFile,[byte[]]([IO.File]::ReadAllBytes($profileFile)+$addition))
+        & (Join-Path $root 'uninstall.ps1') -ProfilePath $profileFile
+        [Convert]::ToBase64String([IO.File]::ReadAllBytes($profileFile)) | Should Be ([Convert]::ToBase64String([byte[]]($original+$addition)))
+    }
+    It 'removes a newly created profile only when otherwise empty' {
+        & (Join-Path $root 'install.ps1') -ProfilePath $profileFile
+        & (Join-Path $root 'uninstall.ps1') -ProfilePath $profileFile
+        Test-Path -LiteralPath $profileFile | Should Be $false
+    }
+    It 'supports a preview with no writes' {
+        & (Join-Path $root 'install.ps1') -ProfilePath $profileFile -WhatIf
+        Test-Path -LiteralPath $profileFile | Should Be $false
+        Test-Path -LiteralPath ($profileFile+'.unixps.json') | Should Be $false
+    }
+    It 'refuses to remove an edited import block' {
+        & (Join-Path $root 'install.ps1') -ProfilePath $profileFile
+        $text=[IO.File]::ReadAllText($profileFile).Replace('-NoClobber','-Force')
+        [IO.File]::WriteAllText($profileFile,$text)
+        { & (Join-Path $root 'uninstall.ps1') -ProfilePath $profileFile } | Should Throw
+        Test-Path -LiteralPath ($profileFile+'.unixps.json') | Should Be $true
+    }
+    It 'preserves a UTF-8 BOM through installation and removal' {
+        $encoding=[Text.UTF8Encoding]::new($true)
+        $bytes=[byte[]]($encoding.GetPreamble()+$encoding.GetBytes('# BOM profile'))
+        [IO.File]::WriteAllBytes($profileFile,$bytes)
+        & (Join-Path $root 'install.ps1') -ProfilePath $profileFile
+        & (Join-Path $root 'uninstall.ps1') -ProfilePath $profileFile
+        [Convert]::ToBase64String([IO.File]::ReadAllBytes($profileFile)) | Should Be ([Convert]::ToBase64String($bytes))
+    }
+}

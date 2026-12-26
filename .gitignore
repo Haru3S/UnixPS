@@ -1,0 +1,16 @@
+# Local development records
+/docs/reports/
+/CHANGELOG.md
+
+# Isolated validation and installation state
+/tests/.tmp-*/
+/TestResults.xml
+*.unixps.json
+*.unixps.tmp
+
+# Local editor and operating system files
+/.vs/
+/.vscode/
+Thumbs.db
+Desktop.ini
+.DS_Store

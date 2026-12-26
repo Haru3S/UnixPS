@@ -1,0 +1,97 @@
+# UnixPS
+
+UnixPS is a Windows-native Unix command compatibility layer for PowerShell that supplements Microsoft Coreutils.
+
+## Instructions
+
+- Read `docs/agents/context.md` before beginning work.
+- Preserve established project decisions and conventions.
+- Research existing implementations before introducing new functionality.
+- Prefer native Windows functionality and avoid unnecessary dependencies.
+- Preserve compatibility with PowerShell, Microsoft Coreutils, and Oh My Posh.
+- Validate changes and document known limitations.
+- Maintain `docs/agents/context.md` and `CHANGELOG.md` as development progresses.
+- Repository-local agent skills may be added when beneficial.
+
+## Directory Usage
+
+| Path | Purpose |
+| --- | --- |
+| `.github/wiki/` | User-facing technical documentation reserved for future publication. |
+| `docs/dev/` | Developer documentation, architecture, and implementation details. |
+| `docs/agents/` | Persistent agent context and development continuity. |
+| `docs/reports/` | Agent-generated research, implementation, and validation reports. Organize reports as appropriate. |
+| `commands/` | UnixPS command implementations. |
+| `private/` | Shared internal functionality. |
+| `themes/` | Terminal appearance and semantic color definitions. |
+| `bin/` | External executable dependencies, when required. |
+| `tests/` | Automated compatibility and regression tests. |
+
+## Documentation
+
+Follow the owner's established documentation style from repositories under [Haru3S](https://github.com/Haru3S).
+
+- `README.md` provides the project overview and essential usage information.
+- `.github/wiki/` contains clear and accessible user-facing technical documentation. Publication remains inactive.
+- `docs/dev/` contains technical documentation intended for developers.
+- `docs/agents/context.md` maintains the current project state, established decisions, known limitations, and outstanding work.
+- `docs/reports/` contains detailed agent-generated reports.
+- `CHANGELOG.md` records meaningful changes throughout development.
+
+Keep project context current by replacing outdated information rather than accumulating historical entries.
+
+`docs/reports/` and `CHANGELOG.md` are excluded from Git tracking.
+
+## Git
+
+Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
+
+### Commit Format
+
+```text
+<type>(<scope>): <description>
+```
+
+Scope is optional. Commit bodies and footers may be included when necessary.
+
+### Commit Types
+
+| Type | Purpose |
+| --- | --- |
+| `feat` | New functionality. |
+| `fix` | Bug fixes. |
+| `docs` | Documentation changes. |
+| `content` | Content changes. |
+| `style` | Formatting changes without functional changes. |
+| `refactor` | Internal restructuring without behavioral changes. |
+| `perf` | Performance improvements. |
+| `test` | Test additions and modifications. |
+| `build` | Build system and dependency changes. |
+| `ci` | Continuous integration changes. |
+| `chore` | Repository maintenance and miscellaneous changes. |
+| `revert` | Reversion of previous changes. |
+
+### Examples
+
+```text
+chore(repo): establish repository foundation
+feat(shell): implement environment variable commands
+feat(system): implement memory information utility
+feat(formatting): introduce semantic terminal colors
+fix(compatibility): resolve PowerShell alias conflicts
+perf(formatting): optimize table width calculations
+test(installation): validate profile restoration
+docs(context): update agent continuity
+```
+
+### Commit Guidelines
+
+- Use lowercase types, scopes, and concise imperative descriptions.
+- Do not include trailing punctuation in commit subjects.
+- Use meaningful scopes where applicable.
+- Keep commits focused on related changes.
+- Validate relevant changes before committing.
+- Use commit bodies when additional context is necessary.
+- Agents may create local commits autonomously within the authorized development scope.
+- Remote pushes, repository publication, and release operations require explicit owner authorization.
+- Do not rewrite existing Git history without owner authorization.
