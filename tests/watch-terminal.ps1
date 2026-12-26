@@ -18,7 +18,9 @@ try {
 using System; using System.IO; using System.Diagnostics; using System.Threading;
 class Probe { static void Main(string[] args) {
  if(!File.Exists(args[0])) { File.WriteAllText(args[0],"first"); Console.WriteLine("ABCDEFGHIJKLMNOPQRSTUVWXYZ"); return; }
- File.WriteAllText(args[1],Process.GetCurrentProcess().Id.ToString()); Thread.Sleep(30000);
+ // Publish only after close; existence alone must never expose a half-written PID.
+ File.WriteAllText(args[1]+".tmp",Process.GetCurrentProcess().Id.ToString());
+ File.Move(args[1]+".tmp",args[1]); Thread.Sleep(30000);
 } }
 '@)
     & $module {

@@ -27,7 +27,9 @@ class Probe {
   if(args[0]=="args") { for(int i=1;i<args.Length;i++) Console.WriteLine(Convert.ToBase64String(Encoding.UTF8.GetBytes(args[i]))); return 0; }
   if(args[0]=="status") { Console.Write("out"); Console.Error.Write("err"); return 37; }
   if(args[0]=="text") { byte[] value=Encoding.GetEncoding(int.Parse(args[1])).GetBytes("caf\u00e9"); using(Stream output=Console.OpenStandardOutput()) output.Write(value,0,value.Length); return 0; }
-  File.WriteAllText(args[1],Process.GetCurrentProcess().Id.ToString());
+  // Readers use existence as readiness, so publish the completed PID atomically.
+  File.WriteAllText(args[1]+".tmp",Process.GetCurrentProcess().Id.ToString());
+  File.Move(args[1]+".tmp",args[1]);
   if(args[0]=="spawn") {
    ProcessStartInfo start=new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName,"sleep \""+args[2]+"\""); start.UseShellExecute=false; start.CreateNoWindow=true; Process.Start(start);
   }
