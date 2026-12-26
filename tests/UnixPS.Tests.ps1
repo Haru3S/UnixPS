@@ -536,6 +536,15 @@ InModuleScope UnixPS {
     }
 
     Describe 'Windows provider transformations' {
+        It 'serializes absent optional provider properties as JSON null' {
+            $row = [pscustomobject]@{
+                Missing = Get-UnixPSProperty ([pscustomobject]@{}) 'Absent'
+                Empty = Get-UnixPSProperty ([pscustomobject]@{Value=$null}) 'Value'
+            }
+            $json = $row | ConvertTo-Json
+            $json | Should Match '"Missing":\s*null'
+            $json | Should Match '"Empty":\s*null'
+        }
         Mock Get-UnixPSCim {
             param($Class)
             switch ($Class) {
@@ -597,6 +606,14 @@ InModuleScope UnixPS {
     }
 
     Describe 'Storage and PnP transformations' {
+        It 'retains disks and partitions when optional volume discovery fails' {
+            Mock Get-Volume { throw 'fixture optional volume unavailable' }
+            $data = lsblk --json | ConvertFrom-Json
+            $LASTEXITCODE | Should Be 0
+            $data.Count | Should Be 2
+            $data[1].Type | Should Be 'partition'
+            $data[1].FileSystem | Should BeNullOrEmpty
+        }
         BeforeEach {
             Mock Get-UnixPSCim {
                 @()
@@ -1064,6 +1081,34 @@ Describe 'Isolated current-user profile lifecycle' {
         & (Join-Path $root 'install.ps1') -ProfilePath $profileFile -WhatIf
         Test-Path -LiteralPath $profileFile | Should Be $false
         Test-Path -LiteralPath ($profileFile+'.unixps.json') | Should Be $false
+    }
+    It 'refuses an unrecognized recorded state version without changing bytes' {
+        & (Join-Path $root 'install.ps1') -ProfilePath $profileFile
+        $before = [Convert]::ToBase64String([IO.File]::ReadAllBytes($profileFile))
+        $recordPath = $profileFile+'.unixps.json'
+        $record = [IO.File]::ReadAllText($recordPath) | ConvertFrom-Json
+        $record.Version = 99
+        [IO.File]::WriteAllText($recordPath, ($record | ConvertTo-Json))
+        $stateBefore = [IO.File]::ReadAllText($recordPath)
+        $caught = $false
+        try { & (Join-Path $root 'install.ps1') -ProfilePath $profileFile } catch { $caught = $true }
+        $caught | Should Be $true
+        [Convert]::ToBase64String([IO.File]::ReadAllBytes($profileFile)) | Should Be $before
+        [IO.File]::ReadAllText($recordPath) | Should Be $stateBefore
+    }
+    It 'refuses an empty recorded import block without changing bytes' {
+        & (Join-Path $root 'install.ps1') -ProfilePath $profileFile
+        $before = [Convert]::ToBase64String([IO.File]::ReadAllBytes($profileFile))
+        $recordPath = $profileFile+'.unixps.json'
+        $record = [IO.File]::ReadAllText($recordPath) | ConvertFrom-Json
+        $record.Block = ''
+        [IO.File]::WriteAllText($recordPath, ($record | ConvertTo-Json))
+        $stateBefore = [IO.File]::ReadAllText($recordPath)
+        $caught = $false
+        try { & (Join-Path $root 'install.ps1') -ProfilePath $profileFile } catch { $caught = $true }
+        $caught | Should Be $true
+        [Convert]::ToBase64String([IO.File]::ReadAllBytes($profileFile)) | Should Be $before
+        [IO.File]::ReadAllText($recordPath) | Should Be $stateBefore
     }
     It 'refuses to remove an edited import block' {
         & (Join-Path $root 'install.ps1') -ProfilePath $profileFile

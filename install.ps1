@@ -18,10 +18,17 @@ if (Test-Path -LiteralPath $statePath) {
         throw 'Linked installation state is unsupported.'
     }
     $state = [IO.File]::ReadAllText($statePath) | ConvertFrom-Json
+    if ($state.Version -ne 1) {
+        throw 'Unrecognized UnixPS installation state.'
+    }
     if ($state.Module -ne $entryPoint) {
         throw 'This profile has UnixPS state from a different checkout.'
     }
     $block = [Convert]::FromBase64String($state.Block)
+    # An empty byte pattern matches every file; it cannot establish ownership.
+    if (-not $block.Length) {
+        throw 'Invalid empty installation block.'
+    }
     if (-not (Test-Path -LiteralPath $target) -or (Find-UnixPSBytes ([IO.File]::ReadAllBytes($target)) $block) -lt 0) {
         throw 'UnixPS profile block was modified; resolve it manually before reinstalling.'
     }

@@ -28,8 +28,11 @@ function Get-UnixPSCim($Class, $Filter) {
 }
 function Get-UnixPSProperty($Object, $Name) {
     if ($null -ne $Object -and $Object.PSObject.Properties[$Name]) {
-        $Object.PSObject.Properties[$Name].Value
+        return $Object.PSObject.Properties[$Name].Value
     }
+    # No success-stream output becomes AutomationNull inside some expressions,
+    # which ConvertTo-Json represents as {}. Missing metadata must stay JSON null.
+    $null
 }
 
 function Find-UnixPSCoreutils {

@@ -75,7 +75,14 @@ function lsblk {
                 Model = $disk.FriendlyName
             }
             foreach ($part in @(Get-Partition -DiskNumber $disk.Number -ErrorAction Stop | Sort-Object PartitionNumber)) {
-                $volumes = @(Get-Volume -Partition $part -ErrorAction Stop)
+                # A partition need not expose a volume. Keep its disk/partition
+                # data and exact-path CIM fallback when optional volume lookup fails.
+                $volumes = @()
+                try {
+                    $volumes = @(Get-Volume -Partition $part -ErrorAction Stop)
+                } catch {
+                    Write-Verbose 'UnixPS: optional partition volume metadata unavailable.'
+                }
                 $paths = @($part.AccessPaths | Where-Object {
                     $_
                 })
