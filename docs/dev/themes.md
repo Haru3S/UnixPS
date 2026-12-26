@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Themes
 
-UnixPS bundles Default, Catppuccin Mocha, Dracula, and Nord. Themes supply semantic foreground colors; they do not install a terminal scheme, set a background, or edit Windows Terminal or Oh My Posh. The owner's `Appearance.Theme = 'Catppuccin'` remains configured and resolves to Catppuccin Mocha.
+UnixPS bundles Default, Catppuccin Mocha, Dracula, and Nord. Themes supply semantic foreground colors; they do not install a terminal scheme, set a background, or edit Windows Terminal or Oh My Posh. The included `Appearance.Theme = 'Catppuccin'` is configured and resolves to Catppuccin Mocha.
 
 ## Configuration and migration
 
@@ -25,11 +25,11 @@ All bundled RGB values retain upstream color names and exact values, including c
 
 ## Scheme evaluation
 
-The following upstream projects were reviewed. Catppuccin Mocha preserves the owner's preference; Dracula and Nord replace the two custom palettes with distinct established schemes and small, complete authoritative definitions. The other schemes are suitable candidates for later additions. Keeping the initial catalog focused limits the palette and mapping combinations to validate; it does not imply defects in the deferred schemes.
+The following upstream projects were reviewed. Catppuccin Mocha is the configured default; Dracula and Nord replace the two custom palettes with distinct established schemes and small, complete authoritative definitions. The other schemes are suitable candidates for later additions. Keeping the initial catalog focused limits the palette and mapping combinations to validate; it does not imply defects in the deferred schemes.
 
 | Upstream | License | Evaluation |
 | --- | --- | --- |
-| [Catppuccin](https://github.com/catppuccin/palette) | MIT | Selected Mocha; machine-readable named palette, owner preference. Other flavors deferred. |
+| [Catppuccin](https://github.com/catppuccin/palette) | MIT | Selected Mocha; machine-readable named palette, configured default. Other flavors deferred. |
 | [Dracula](https://github.com/dracula/dracula-theme) | MIT | Selected Dracula; authoritative compact palette. Alucard is a separate upstream scheme and is not bundled. |
 | [Nord](https://github.com/nordtheme/nord) | MIT | Selected; stable numbered polar-night, snow-storm, frost, and aurora colors in source CSS. |
 | [Tokyo Night](https://github.com/folke/tokyonight.nvim) | Apache-2.0 | Authoritative implementation with Night/Storm/Moon/Day variants and terminal exports. Deferred; any addition must choose a named variant and retain Apache notices. |

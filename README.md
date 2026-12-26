@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="UnixPS.psd1">
-    <img alt="Version 0.4.0" src="https://img.shields.io/badge/Version-0.4.0-a6da95?style=for-the-badge&amp;labelColor=363a4f">
+    <img alt="Version 0.5.0" src="https://img.shields.io/badge/Version-0.5.0-a6da95?style=for-the-badge&amp;labelColor=363a4f">
   </a>
   <a href="#requirements">
     <img alt="PowerShell 5.1 or newer" src="https://img.shields.io/badge/PowerShell-5.1%2B-b7bdf8?style=for-the-badge&amp;labelColor=363a4f">
@@ -64,7 +64,7 @@ The installer appends a marked import block to `$PROFILE.CurrentUserCurrentHost`
 
 ### Runtime Package
 
-The local runtime archive provides versioned per-user installation with configuration stored separately from package files. Install and optional profile activation are separate actions; upgrades preserve configuration and activation bytes. Rollback, recovery, and removal are available through the package manager. See [runtime installation and distribution](docs/dev/distribution.md). No WinGet package or remote release is published by this milestone.
+The local runtime archive provides versioned per-user installation with configuration stored separately from package files. Install and optional profile activation are separate actions; upgrades preserve configuration and activation bytes. Rollback, recovery, and removal are available through the package manager. See [runtime installation and distribution](docs/dev/distribution.md). No WinGet package or remote release is currently available.
 
 ### Uninstalling
 
@@ -93,6 +93,7 @@ Uninstallation removes the recorded import block while preserving unrelated edit
 | `lsblk` | Show Windows disks, partitions, and associated volumes. |
 | `lsusb` | Show present USB PnP device records. |
 | `lspci` | Show present PCI PnP device records. |
+| `sysinfo` | Share concise CPU, GPU, RAM, motherboard, and physical storage specifications. |
 | `pgrep` | Match running process names or command lines. |
 | `watch` | Periodically invoke a command or script block. |
 
@@ -106,12 +107,15 @@ lscpu --json
 lsblk -f
 lsusb -v
 lspci
+sysinfo --full --partitions
 pgrep -il 'code|powershell'
 watch -n 2 --count 3 { Get-Date }
 ```
 
 > [!TIP]
 > Every command supports `--help`. Information commands also support `--json`, `--plain`, `--color=auto|always|never`, and `--verbose`. See the [command guide](.github/wiki/Commands.md) for supported arguments and Windows differences.
+
+`sysinfo` hides partitions by default. `--full` adds hardware details; `--partitions` and `--no-partitions` independently control partition visibility, with the last flag taking effect. `--copy` copies the selected text or JSON report without ANSI while still printing it. For example, use `sysinfo --full --json --copy` for structured specifications. GPU dedicated video memory and the shared-memory limit are reported separately. Missing values stay unknown. See [hardware reporting](docs/dev/sysinfo.md) for sources and limitations.
 
 ### Command Precedence
 
@@ -133,7 +137,7 @@ Import-Module "$HOME\.unixps\UnixPS.psd1" -Force -NoClobber -DisableNameChecking
 
 Existing functions are masked rather than overwritten with `-NoClobber`. Unloading restores aliases still owned by UnixPS and preserves later user edits. Constant and caller-local aliases can retain priority.
 
-Unconflicted UnixPS commands now import as real module functions, so `Get-Command -Module UnixPS` exposes all eleven in the ordinary PowerShell 7 session. Windows PowerShell 5.1 retains an alias for its built-in `AllScope` `type` command and exposes ten; `(Get-Module UnixPS).ExportedCommands` and module-qualified invocation retain all eleven. Caller-created conflicts can hide further names under normal PowerShell precedence.
+Unconflicted UnixPS commands now import as real module functions, so `Get-Command -Module UnixPS` exposes all twelve in the ordinary PowerShell 7 session. Windows PowerShell 5.1 retains an alias for its built-in `AllScope` `type` command and exposes eleven; `(Get-Module UnixPS).ExportedCommands` and module-qualified invocation retain all twelve. Caller-created conflicts can hide further names under normal PowerShell precedence.
 
 Coreutils aliases target executables, preserving native argument handling, exit codes, and supported byte pipelines. Color-capable commands use a small native launcher; other commands stay direct. No PowerShell wrapper function or input rewriting is added.
 
@@ -182,7 +186,7 @@ Run the parser checks, Pester suite, and integration checks from the repository:
 
 The extended suite adds native interoperability, module lifecycle, legal/source integrity, package install/upgrade/recovery/removal, watch ownership, and actual ConPTY resize/cancellation checks in isolated child hosts. The suite runs under Windows PowerShell 5.1 and PowerShell 7.7.1. Native host byte pipelines require 7.4+; launcher handle forwarding is tested independently on both hosts. Optional read-only provider comparisons are in `tests/live.ps1`; color/theme terminal checks are in `tests/terminal.ps1`, `tests/native-color-terminal.ps1`, and `tests/theme-terminal.ps1`.
 
-See [architecture and validation](docs/dev/architecture.md) for implementation details. The [command guide](.github/wiki/Commands.md) is stored locally for possible future wiki publication. Development reports and `CHANGELOG.md` remain local and excluded from Git.
+See [architecture and validation](docs/dev/architecture.md) and the [installed command coverage audit](docs/dev/command-coverage.md) for implementation details. The [command guide](.github/wiki/Commands.md) is stored locally for possible future wiki publication.
 
 Create local archives with `.\build\package.ps1 -Kind Source` or `-Kind Runtime`. Both retain required source/legal material and notices; runtime excludes development infrastructure. See [distribution design](docs/dev/distribution.md), [licensing](docs/dev/licensing.md), and [startup benchmark methodology](docs/dev/performance.md).
 

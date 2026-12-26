@@ -3,7 +3,7 @@
 
 UnixPS uses PowerShell syntax with a subset of conventional Unix options. Flags are case sensitive. Combined flags such as `pgrep -ilx` work. Value options support `--name=value`, `--name value`, and attached short values. `--` ends UnixPS option parsing. Quote arguments containing spaces, regular expressions, or PowerShell metacharacters.
 
-All commands provide `--help`. Unknown options and extra operands are errors. Information commands also accept `--json`, `--plain`, `--color=auto|always|never`, and `--verbose`. JSON takes precedence over text formatting and contains an array, including for a single result. Numeric memory and storage values in JSON are bytes.
+All commands provide `--help`. Unknown options and extra operands are errors. Information commands also accept `--json`, `--plain`, `--color=auto|always|never`, and `--verbose`. JSON takes precedence over text formatting. Inventory commands return arrays, including for a single result; `sysinfo` returns one categorized object with device arrays. Numeric memory and storage values in JSON are bytes.
 
 UnixPS-owned commands accept `--colour` as an alias wherever `--color` is supported. Both `--colour=WHEN` and `--colour WHEN` normalize to the canonical `color` option, with identical validation and output. Mixed spellings use the ordinary last-option precedence. Help, examples, and configuration keep `color` canonical. This alias does not add color support to export/unset/watch or change native executable arguments; native spellings follow the utility's upstream interface.
 
@@ -33,6 +33,9 @@ UnixPS-owned commands accept `--colour` as an alias wherever `--color` is suppor
 | `lsblk` | `-f`, `--fs`; `-b`, `--bytes`; `-l`, `--list`; `-p`, `--paths`; `-o`, `--output LIST`; `-J`; information options | Storage providers plus optional unmounted `Win32_Volume` metadata. |
 | `lsusb` | `-v`, `--all`, information options | Present PnP records with the `USB\` enumerator. |
 | `lspci` | `-v`, information options | Present PnP records with the `PCI\` enumerator. |
+| `sysinfo` | `--full` (`--verbose` alias), `--partitions`, `--no-partitions`, `--copy`; information options | CIM CPU/RAM/board, DXGI GPU memory, physical Storage inventory. |
+
+`sysinfo` reports only CPU, GPU, RAM, motherboard where available, and physical storage. Default storage groups matching capacity/media records. `--full` adds hardware details without enabling partitions. Partition flags are independent, hidden by default, and use last-flag precedence. `--copy` copies the selected report without ANSI while retaining console output; `--json --copy` copies JSON. Unknown fields remain null or explicitly unavailable. Memory uses GiB and transfer rates use MT/s; physical disk capacity uses decimal GB/TB. Shared GPU memory is a limit, not dedicated VRAM. Partition mapping requires a unique exact provider identity/size association; unavailable mappings are not guessed. Review custom mount paths before sharing. See [hardware reporting](../../docs/dev/sysinfo.md).
 
 System commands do not accept device selectors or positional operands in this version.
 

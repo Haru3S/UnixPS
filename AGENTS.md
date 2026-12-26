@@ -39,6 +39,7 @@ Use the owner's Source-Footsteps README as the presentation template: centered p
 
 - `README.md` provides the project overview and essential usage information.
 - `.github/wiki/` contains clear and accessible user-facing technical documentation. Publication remains inactive.
+- Complete GitHub Wiki authoring is reserved for the 1.0.0 consolidation milestone; keep interim updates focused on implemented behavior.
 - `docs/dev/` contains technical documentation intended for developers.
 - `docs/agents/context.md` maintains the current project state, established decisions, known limitations, and outstanding work.
 - `docs/reports/` contains detailed agent-generated reports.

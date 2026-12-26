@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 AND GPL-3.0-or-later -->
 # Startup performance and module discovery
 
-The owner observed total profile loading change from 814 ms to 2108 ms. Those uncontrolled observations include other components and do not establish UnixPS's contribution. The measurements below isolate UnixPS under NoProfile; Oh My Posh and other profile initialization are not invoked.
+An earlier uncontrolled observation recorded total profile loading changing from 814 ms to 2108 ms. Those uncontrolled observations include other components and do not establish UnixPS's contribution. The measurements below isolate UnixPS under NoProfile; Oh My Posh and other profile initialization are not invoked.
 
 ## Reproducible method
 
@@ -13,7 +13,7 @@ Run separately with Windows PowerShell 5.1 and PowerShell 7.7.1. ModuleRoot can 
 
 "Fresh" means a new process/runspace, not flushed OS filesystem caches. "Warm" means reimport in that same process. Existing native color-launcher cache entries are retained and prewarmed for comparison. No system cache flush/reboot, live profile modification, or persistent discovery cache is involved. MeasureCompilation separately builds one ls launcher into an isolated empty cache and times its next cache hit; that cost is not folded into cached-import timing. The probe cleans its own fixtures after children exit.
 
-For the final comparison, an isolated git archive of the owner's exact baseline **11bc1be** was prewarmed, then five samples per mode were collected sequentially for baseline and candidate, first on 5.1 then 7.7.1. Do not run competing tests while collecting results. Machine/background-load variance remains; these are single-machine medians, not a universal startup guarantee. Raw final data are locally ignored startup-baseline/after-5/7-paired.json files under docs/reports.
+For the final comparison, an isolated git archive of the exact 0.3.0 baseline **11bc1be** was prewarmed, then five samples per mode were collected sequentially for baseline and candidate, first on 5.1 then 7.7.1. Do not run competing tests while collecting results. Machine/background-load variance remains; these are single-machine medians, not a universal startup guarantee. Raw final data are locally ignored startup-baseline/after-5/7-paired.json files under docs/reports.
 
 ## Measured results
 
@@ -26,7 +26,7 @@ Milliseconds, median of five:
 | PowerShell 7.7.1 / Native | 495.72 | 505.31 | 236.10 | 236.72 |
 | PowerShell 7.7.1 / Unix | 1248.95 | 980.78 | 818.94 | 520.16 |
 
-Unix fresh imports improved **24.7%** on 5.1 and **21.5%** on 7.7.1; warm reimports improved about **43.9%** and **36.5%**. Native measurements were mixed: fresh 5.1 improved about 24 ms, warm 5.1 increased about 28 ms, and 7.7.1 changed by about +10 ms fresh / +1 ms warm. Do not claim a consistent Native-mode speedup or attribute the owner's earlier profile totals to these changes.
+Unix fresh imports improved **24.7%** on 5.1 and **21.5%** on 7.7.1; warm reimports improved about **43.9%** and **36.5%**. Native measurements were mixed: fresh 5.1 improved about 24 ms, warm 5.1 increased about 28 ms, and 7.7.1 changed by about +10 ms fresh / +1 ms warm. Do not claim a consistent Native-mode speedup or attribute earlier total-profile observations to these changes.
 
 An isolated ls cache-miss compilation measured 394.83 ms versus 2.51 ms for its cache hit on 5.1, and 410.24 ms versus 4.32 ms on 7.7.1. These are one trial per host, not medians. First import with uncached launcher settings pays compilation for each eligible installed command; cached-import figures do not represent that first-use cost. The existing generated-binary cache has a measured benefit and remains; no new persistent config/theme/executable-discovery cache was justified.
 
@@ -54,6 +54,21 @@ Native aliases remain executable targets and initialize eagerly. A lazy PowerShe
 
 ## Discovery ownership
 
-Previously Unix mode installed same-name aliases before NoClobber completed importing the public functions. The module export table held eleven functions while Get-Command -Module UnixPS returned zero. Unconflicted functions now import normally. Ordinary 7.7.1 Unix sessions expose all eleven; 5.1 exposes ten because its AllScope type alias must retain the established safe compatibility path. Native mode naturally retains its built-in type shadow, and caller-local/constant aliases or caller function conflicts can hide additional names. ExportedCommands and module-qualified calls retain eleven.
+Previously Unix mode installed same-name aliases before NoClobber completed importing the public functions. The module export table held eleven functions while Get-Command -Module UnixPS returned zero. Unconflicted functions now import normally. Current 0.5.0 ordinary 7.7.1 Unix sessions expose all twelve; 5.1 exposes eleven because its AllScope type alias must retain the established safe compatibility path. Native mode naturally retains its built-in type shadow, and caller-local/constant aliases or caller function conflicts can hide additional names. ExportedCommands and module-qualified calls retain twelve.
 
-No introspection cmdlet is overridden, no input rewriting is used, and caller conflicts/restoration remain reversible. tests/discovery-lifecycle.ps1 and integration fixtures cover Force reimport, module-qualified calls under conflicts, module ownership, original alias options, later user edits, both modes and native pipelines. Performance changes are maintained within the existing 0.4.0 milestone.
+No introspection cmdlet is overridden, no input rewriting is used, and caller conflicts/restoration remain reversible. tests/discovery-lifecycle.ps1 and integration fixtures cover Force reimport, module-qualified calls under conflicts, module ownership, original alias options, later user edits, both modes and native pipelines. The historical measurements above describe the 0.4.0 optimization; the 0.5.0 comparison is recorded below.
+
+## 0.5.0 comparison
+
+The hardware-reporting candidate was compared against an isolated exact **639eec3** (0.4.0) archive using the same harness, five samples per mode/variant/host, prewarmed native launchers and sequential NoProfile processes. No regression suites ran concurrently. Raw data are locally retained under docs/reports/0.5.0/startup-baseline/after-5/7-paired.json. These remain fresh-runspace and same-runspace measurements, not flushed-disk cold-start benchmarks.
+
+| Host / mode | 0.4.0 fresh ms | 0.5.0 fresh ms | 0.4.0 warm ms | 0.5.0 warm ms |
+| --- | ---: | ---: | ---: | ---: |
+| Windows PowerShell 5.1 / Native | 687.80 | 709.70 | 247.46 | 258.17 |
+| Windows PowerShell 5.1 / Unix | 3472.89 | 3355.17 | 505.11 | 488.21 |
+| PowerShell 7.7.1 / Native | 559.04 | 594.28 | 263.03 | 287.82 |
+| PowerShell 7.7.1 / Unix | 1144.58 | 1071.44 | 528.34 | 550.81 |
+
+Unix fresh medians were lower by 117.72/73.14 ms; warm medians changed by -16.90/+22.47 ms. Native medians increased 21.90/35.24 ms fresh and 10.71/24.79 ms warm. No consistent speedup is claimed. Sample ranges overlap: 7.7.1 Native fresh was 548.81–562.52 ms at baseline versus 546.76–991.42 ms at candidate, and warm 251.38–277.32 versus 250.59–713.79 ms. With five samples and substantial outliers this is a single-machine regression screen, not statistical equivalence or a universal latency guarantee. The 5.1 fresh Unix runs were slower than the older 0.4.0 validation session on both baseline and candidate; those cross-session totals are not directly interchangeable or attributable to sysinfo.
+
+Command-registration phase medians increased about 21.58/13.73 ms in 5.1 Native/Unix, and 13.44/2.68 ms in 7.7.1. This is consistent with one additional command entry; it is not evidence of hardware queries. Reporting helpers and DXGI source are deferred until first report use. Imports and help perform no hardware discovery or Add-Type compilation, verified by fixtures and live checks. No large startup regression was observed, while the small Native-mode increases and run-to-run variance remain visible. First report cost includes provider enumeration and in-memory DXGI compilation and is deliberately excluded from import timing. No new persistent cache is introduced.

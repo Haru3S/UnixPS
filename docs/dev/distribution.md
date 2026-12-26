@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 AND GPL-3.0-or-later -->
 # Runtime distribution and package lifecycle
 
-UnixPS 0.4.0 separates a runtime payload from the repository-based development workflow. These are local distribution candidates; no installer publication, remote release, WinGet manifest submission, or dependency installation is performed. The owner retains publication and 1.0.0 decisions.
+UnixPS 0.5.0 separates a runtime payload from the repository-based development workflow. The runtime ZIP and package manager support local installation; a production installer and WinGet manifest are not yet implemented.
 
 ## Archive contents and reproducibility
 
@@ -11,7 +11,7 @@ UnixPS 0.4.0 separates a runtime payload from the repository-based development w
 .\tests\distribution.ps1
 ```
 
-Source archives include source, tests, development documentation, AGENTS.md, packaging/build scripts, licenses and assets. Runtime archives omit tests, the archive builder, agent context/instructions and repository settings. They include runtime PowerShell source, native launcher/watch source, semantic themes, user/technical reference documents, installation/activation tools, both official legal texts, scope and third-party notices, and all incorporated MIT notices. The runtime README is adapted to the extracted payload; development reports, Git metadata, fixture state, external dependencies and generated executables are excluded from both kinds.
+Source archives include source, tests, development documentation, AGENTS.md, packaging/build scripts, licenses and assets. Runtime archives omit tests, the archive builder, development context/instructions and repository settings. They include runtime PowerShell source, native launcher/watch/DXGI source, semantic themes, user/technical reference documents, installation/activation tools, both official legal texts, scope and third-party notices, and all incorporated MIT notices. The runtime README is adapted to the extracted payload; development reports, Git metadata, fixture state, external dependencies and generated executables are excluded from both kinds.
 
 Files are ordered consistently and ZIP timestamps are fixed to 2000-01-01. The same inputs produce byte-identical archives on each tested host. Deflate implementations may differ across .NET versions; cross-host byte identity is not promised. Runtime package.json records version, relative paths and SHA-256 hashes. This detects accidental changes and supports immutable-version verification; it is not a signature or proof of publisher authenticity. Future distribution must establish a trusted artifact URL/hash and signing policy separately.
 
@@ -46,14 +46,14 @@ Close sessions using a version before uninstalling it. The manager never termina
 | Format | Assessment |
 | --- | --- |
 | Runtime ZIP + PowerShell manager | Implemented and fixture-tested now. Good for review/manual deployment; not a complete WinGet installer with Apps & Features registration. |
-| Per-user MSI/WiX | Recommended next production-installer candidate: standard registration, silent install/remove, upgrade codes and repair semantics. Needs owner-selected identity, build tooling/signing policy, transaction integration, and tests; no toolchain installed in this cycle. Keep writable config/cache in per-user data and activation opt-in. |
+| Per-user MSI/WiX | Recommended next production-installer candidate: standard registration, silent install/remove, upgrade codes and repair semantics. Needs a stable package identity, build tooling/signing policy, transaction integration, and tests; no toolchain installed in this cycle. Keep writable config/cache in per-user data and activation opt-in. |
 | Inno/other EXE bootstrapper | Viable alternative, with explicit silent switches, exit codes, registration, uninstall/recovery behavior and signing. Microsoft Coreutils itself currently uses Inno; that does not require UnixPS to do so. |
 | MSIX | Package identity/update support, but immutable package paths and per-user mutable data require a different activation/cache design and signing/distribution choices. Deferred. |
 | Portable EXE / ZIP nested installer | WinGet supports these declared types, but a loose ps1 is not a supported nested installer type. A ZIP of module files must not be misrepresented as an already supported portable executable installer. |
 
 ## Current WinGet research
 
-The reviewed [installer schema 1.12.0](https://github.com/microsoft/winget-cli/blob/master/schemas/JSON/manifests/v1.12.0/manifest.installer.1.12.0.json) defines installer type, scope, architectures, nested installers, dependencies, switches and success/return codes. Actual manifests need a verified package identity/version/publisher/license/description, real immutable installer URLs and SHA-256 hashes, correct installer type/architecture/scope, working silent installation and removal, upgrade/Apps & Features detection, applicable license/source URLs and notices, and supported manifest version/types. Review the [current Microsoft guidance](https://learn.microsoft.com/en-us/windows/package-manager/package/manifest) and schema again at owner-authorized submission; 1.12.0 is the reviewed version, not a permanent pin.
+The reviewed [installer schema 1.12.0](https://github.com/microsoft/winget-cli/blob/master/schemas/JSON/manifests/v1.12.0/manifest.installer.1.12.0.json) defines installer type, scope, architectures, nested installers, dependencies, switches and success/return codes. Actual manifests need a verified package identity/version/publisher/license/description, real immutable installer URLs and SHA-256 hashes, correct installer type/architecture/scope, working silent installation and removal, upgrade/Apps & Features detection, applicable license/source URLs and notices, and supported manifest version/types. Review the [current Microsoft guidance](https://learn.microsoft.com/en-us/windows/package-manager/package/manifest) and schema again before submission; 1.12.0 is the reviewed version, not a permanent pin.
 
 The verified Coreutils identifier is **Microsoft.Coreutils**, from its [2026.9.3 locale manifest](https://github.com/microsoft/winget-pkgs/blob/master/manifests/m/Microsoft/Coreutils/2026.9.3/Microsoft.Coreutils.locale.en-US.yaml). A future installer manifest can declare Dependencies.PackageDependencies with PackageIdentifier Microsoft.Coreutils; choose MinimumVersion only after compatibility testing. The reviewed [installer manifest](https://github.com/microsoft/winget-pkgs/blob/master/manifests/m/Microsoft/Coreutils/2026.9.3/Microsoft.Coreutils.installer.yaml) is machine-scoped Inno with elevation required, so even per-user UnixPS installation may prompt separately for that dependency. Coreutils' own installer behavior is outside UnixPS; do not silently promise profile-neutral dependency installation. No dependency was installed or changed here.
 
