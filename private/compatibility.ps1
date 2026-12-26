@@ -125,7 +125,7 @@ function Initialize-UnixPSCompatibility {
             $script:StartupTimings.AliasRegistrationMs+=$discoveryClock.Elapsed.TotalMilliseconds
         }
         # An alias to a module-qualified function remains usable with -NoClobber imports.
-        foreach ($name in @('which','type','export','unset','free','lscpu','lsblk','lsusb','lspci','pgrep','watch')) {
+        foreach ($name in @('which','type','export','unset','free','lscpu','lsblk','lsusb','lspci','pgrep','watch','sysinfo')) {
             Set-UnixPSFunctionPrecedence $name
         }
         if (-not $script:CompatibilityState.Coreutils.Count) { Write-Warning 'UnixPS: no registered or PATH-discovered Coreutils executables found; native PowerShell commands remain available.' }

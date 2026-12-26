@@ -21,7 +21,8 @@ function Read-UnixPSArguments {
         for ($j = 0; $j -lt $names.Count; $j++) {
             $name = [string]$names[$j]
             if (-not $map.ContainsKey($name)) { throw "unsupported option '$token'; use --help" }
-            $canonical = $map[$name]; $takesValue = $canonical.EndsWith(':'); $canonical = $canonical.TrimEnd(':')
+            $canonical = $map[$name]; $takesValue = $canonical.EndsWith(':'); $negated=$canonical.StartsWith('!'); $canonical = $canonical.TrimEnd(':').TrimStart('!')
+            if ($negated -and $takesValue) { throw 'negated options cannot take values' }
             if ($takesValue) {
                 if (-not $token.StartsWith('--') -and $j + 1 -lt $names.Count) { $value = ($names[($j+1)..($names.Count-1)] -join ''); $j = $names.Count }
                 elseif ($null -ne $attached) { $value = $attached }
@@ -30,7 +31,7 @@ function Read-UnixPSArguments {
                 $options[$canonical] = $value
             } else {
                 if ($null -ne $attached) { throw "option '$token' does not take a value" }
-                $options[$canonical] = $true
+                $options[$canonical] = -not $negated
             }
         }
     }

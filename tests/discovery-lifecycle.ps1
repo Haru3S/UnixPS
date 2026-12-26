@@ -5,8 +5,8 @@ function Assert-Discovery($Condition,$Message) { if (-not $Condition) { throw $M
 $original=Get-Alias type -Scope Global
 try {
     Import-Module $manifest -NoClobber -DisableNameChecking
-    $expected=if ($PSVersionTable.PSVersion.Major -le 5) { 10 } else { 11 }
-    Assert-Discovery (@(Get-Command -Module UnixPS).Count -eq $expected -and (Get-Module UnixPS).ExportedCommands.Count -eq 11) 'ordinary Unix import exposes conventional module functions'
+    $expected=if ($PSVersionTable.PSVersion.Major -le 5) { 11 } else { 12 }
+    Assert-Discovery (@(Get-Command -Module UnixPS).Count -eq $expected -and (Get-Module UnixPS).ExportedCommands.Count -eq 12) 'ordinary Unix import exposes conventional module functions'
     Import-Module $manifest -Force -NoClobber -DisableNameChecking
     Assert-Discovery (@(Get-Command -Module UnixPS).Count -eq $expected) 'Force reimport preserves discovery and consumes the session bridge'
     Remove-Module UnixPS

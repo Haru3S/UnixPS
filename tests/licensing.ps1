@@ -65,7 +65,7 @@ try {
     [IO.Compression.ZipFile]::ExtractToDirectory($package.FullName,$extracted)
     $packagedRoot=Join-Path $extracted 'UnixPS'
     Import-Module "$packagedRoot/UnixPS.psd1" -Force -NoClobber -DisableNameChecking -ArgumentList Native
-    try { Assert-License ((Get-Module UnixPS).ExportedFunctions.Count -eq 11 -and (Get-Module UnixPS).ModuleBase -eq $packagedRoot) 'packaged module imports with its source and notices present' }
+    try { Assert-License ((Get-Module UnixPS).ExportedFunctions.Count -eq 12 -and (Get-Module UnixPS).ModuleBase -eq $packagedRoot) 'packaged module imports with its source and notices present' }
     finally { Remove-Module UnixPS }
     Remove-Item -LiteralPath (Join-Path $packagedRoot 'licenses/CC-BY-4.0.md')
     $caught=$false

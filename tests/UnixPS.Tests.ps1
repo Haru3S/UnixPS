@@ -5,10 +5,10 @@ $originalType=(Get-Alias type).Definition
 Import-Module $manifest -Force -DisableNameChecking -NoClobber -ArgumentList Native
 
 Describe 'UnixPS module and shell coexistence' {
-    It 'declares eleven exported functions and the correct author' {
+    It 'declares twelve exported functions and the correct author' {
         $data=Test-ModuleManifest $manifest
         $data.Author | Should Be 'Phoxy Fox'
-        $data.ExportedFunctions.Count | Should Be 11
+        $data.ExportedFunctions.Count | Should Be 12
     }
     It 'preserves standard aliases' {
         (Get-Alias type).Definition | Should Be $originalType
@@ -19,7 +19,7 @@ Describe 'UnixPS module and shell coexistence' {
         (UnixPS\type -t type) | Should Be 'Alias'
     }
     It 'shows help for every initial command' {
-        foreach($name in @('which','type','export','unset','free','lscpu','lsblk','lsusb','lspci','pgrep','watch')) {
+        foreach($name in @('which','type','export','unset','free','lscpu','lsblk','lsusb','lspci','pgrep','watch','sysinfo')) {
             (& "UnixPS\$name" --help | Out-String) | Should Match 'Usage:'
             $LASTEXITCODE | Should Be 0
         }

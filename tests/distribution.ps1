@@ -14,6 +14,7 @@ try {
     $payload=Join-Path $extracted 'UnixPS'; $manager=Join-Path $payload 'packaging/manage-package.ps1'
     Assert-Distribution (-not (Test-Path "$payload/tests") -and -not (Test-Path "$payload/build") -and -not (Test-Path "$payload/AGENTS.md") -and -not (Test-Path "$payload/docs/agents")) 'runtime payload excludes development infrastructure'
     Assert-Distribution ((Test-Path "$payload/LICENSE.md") -and (Test-Path "$payload/licenses/CC-BY-4.0.md") -and (Test-Path "$payload/native/coreutils-color.cs")) 'runtime includes complete licensing and native build source'
+    Assert-Distribution ((Test-Path "$payload/native/graphics.cs") -and (Test-Path "$payload/private/sysinfo.ps1") -and (Test-Path "$payload/commands/system/sysinfo.ps1")) 'runtime includes lazy hardware reporting and DXGI build source'
     $installed=Join-Path $fixture ('installed '+[char]0x03bb); $activationProfile=Join-Path $fixture ('isolated-'+[char]0x03bb+'-profile.ps1')
     [IO.File]::WriteAllBytes($activationProfile,([Text.UTF8Encoding]::new($true)).GetPreamble()+[Text.Encoding]::UTF8.GetBytes("# unrelated profile`r`n"))
     $before=[Convert]::ToBase64String([IO.File]::ReadAllBytes($activationProfile))
@@ -43,7 +44,9 @@ param($InstallRoot)
 & (Join-Path $InstallRoot 'activate.ps1')
 $module=Get-Module UnixPS
 if ((& $module { $script:ThemeInfo.Name }) -ne 'Nord') { throw 'External owner configuration was not loaded.' }
-if (@(Get-Command -Module UnixPS).Count -lt 10) { throw 'Activation lost module command discovery.' }
+if (@(Get-Command -Module UnixPS).Count -lt 11) { throw 'Activation lost module command discovery.' }
+if ((UnixPS\sysinfo --help | Out-String) -notmatch 'Usage:') { throw 'Packaged sysinfo help is unavailable.' }
+if (& $module { $script:SysInfoLoaded }) { throw 'Packaged import/help initialized hardware reporting.' }
 Remove-Module UnixPS
 'PASS: installed activation loads separate owner configuration and real module exports'
 '@,[Text.UTF8Encoding]::new($false))
@@ -53,7 +56,7 @@ Remove-Module UnixPS
     Copy-Item -LiteralPath $payload -Destination $upgrade -Recurse
     $next=Join-Path $upgrade 'UnixPS'
     $manifestPath=Join-Path $next 'UnixPS.psd1'; $current=Import-PowerShellDataFile $manifestPath
-    $testVersion='0.4.1' # Isolated fixture only; project stays 0.4.0.
+    $testVersion='0.5.1' # Isolated upgrade fixture only; project stays 0.5.0.
     [IO.File]::WriteAllText($manifestPath,([IO.File]::ReadAllText($manifestPath).Replace("ModuleVersion = '$($current.ModuleVersion)'","ModuleVersion = '$testVersion'")))
     [IO.File]::WriteAllText((Join-Path $next 'version.txt'),$testVersion+"`n")
     $inventoryPath=Join-Path $next 'package.json'; $inventory=Get-Content $inventoryPath -Raw | ConvertFrom-Json

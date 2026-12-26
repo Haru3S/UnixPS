@@ -9,7 +9,7 @@ $version=[IO.File]::ReadAllText((Join-Path $root 'version.txt')).Trim()
 if ($version -ne $manifest.ModuleVersion -or $version -notmatch '^\d+\.\d+\.\d+$') { throw 'Package version metadata is not synchronized.' }
 $required=@('LICENSE.md','licenses/CC-BY-4.0.md','licenses/README.md','licenses/THIRD-PARTY-NOTICES.md',
     'themes/licenses/catppuccin-mocha.txt','themes/licenses/dracula.txt','themes/licenses/nord.txt',
-    '.github/assets/LICENSE-tabler-icons.txt','native/coreutils-color.cs','native/watch-process.cs','private/watch.ps1','build/package.ps1')
+    '.github/assets/LICENSE-tabler-icons.txt','native/coreutils-color.cs','native/watch-process.cs','native/graphics.cs','commands/system/sysinfo.ps1','private/sysinfo.ps1','private/watch.ps1','build/package.ps1')
 foreach($relative in $required) {
     if (-not (Test-Path -LiteralPath (Join-Path $root $relative) -PathType Leaf)) { throw "Required package license/source file missing: $relative" }
 }

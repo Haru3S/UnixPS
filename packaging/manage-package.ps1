@@ -78,7 +78,7 @@ if ($Action -eq 'Install') {
         if ($seen.ContainsKey($file.Path) -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $file.SHA256) { throw "Package inventory mismatch: $($file.Path)" }
         $seen[$file.Path]=$true
     }
-    foreach($required in @('UnixPS.psd1','config.psd1','LICENSE.md','licenses/CC-BY-4.0.md','licenses/README.md','licenses/THIRD-PARTY-NOTICES.md','themes/licenses/catppuccin-mocha.txt','themes/licenses/dracula.txt','themes/licenses/nord.txt','.github/assets/LICENSE-tabler-icons.txt','native/coreutils-color.cs','native/watch-process.cs','private/watch.ps1','private/native.ps1','packaging/activate.ps1')) {
+    foreach($required in @('UnixPS.psd1','config.psd1','LICENSE.md','licenses/CC-BY-4.0.md','licenses/README.md','licenses/THIRD-PARTY-NOTICES.md','themes/licenses/catppuccin-mocha.txt','themes/licenses/dracula.txt','themes/licenses/nord.txt','.github/assets/LICENSE-tabler-icons.txt','native/coreutils-color.cs','native/watch-process.cs','native/graphics.cs','commands/system/sysinfo.ps1','private/sysinfo.ps1','private/watch.ps1','private/native.ps1','packaging/activate.ps1')) {
         if (-not $seen.ContainsKey($required)) { throw "Package lacks required runtime/source/license file: $required" }
     }
     $manifest=Test-ModuleManifest (Join-Path $PackagePath 'UnixPS.psd1')

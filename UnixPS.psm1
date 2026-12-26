@@ -23,7 +23,7 @@ foreach ($folder in @('shell', 'system', 'process')) {
     foreach($commandFile in $commandFiles) { . $commandFile }
 }
 $script:StartupTimings.CommandRegistrationMs=$startupClock.Elapsed.TotalMilliseconds
-Export-ModuleMember -Function which,type,export,unset,free,lscpu,lsblk,lsusb,lspci,pgrep,watch
+Export-ModuleMember -Function which,type,export,unset,free,lscpu,lsblk,lsusb,lspci,pgrep,watch,sysinfo
 $startupClock.Restart()
 Initialize-UnixPSCompatibility
 $script:StartupTimings.CompatibilityMs=$startupClock.Elapsed.TotalMilliseconds
