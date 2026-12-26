@@ -1,41 +1,74 @@
-# UnixPS
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/terminal-2-dark.svg" />
+  <img src=".github/assets/terminal-2.svg" alt="Terminal icon" width="100" height="100" />
+</picture>
+</div>
 
-UnixPS is a Windows-native Unix command compatibility layer for PowerShell by Phoxy Fox. It supplements Microsoft Coreutils with missing utilities, Windows system information, and shared terminal formatting.
+<h3 align="center">UnixPS</h3>
 
-## Features
+<h6 align="center">Unix utilities for PowerShell</h6>
 
-- Shell command discovery and process environment variables.
-- Windows memory, processor, storage, USB, and PCI information.
-- Process matching and periodic command output.
-- Terminal-inherited colors and upstream Catppuccin Mocha, Dracula, and Nord palettes.
-- Plain text and JSON output for information commands.
-- Reversible installation for the current user.
-- Configurable Unix and Native command precedence.
+<p align="center">
+  <a href="UnixPS.psd1">
+    <img alt="Version 0.3.0" src="https://img.shields.io/badge/Version-0.3.0-a6da95?style=for-the-badge&amp;labelColor=363a4f">
+  </a>
+  <a href="#requirements">
+    <img alt="PowerShell 5.1 or newer" src="https://img.shields.io/badge/PowerShell-5.1%2B-b7bdf8?style=for-the-badge&amp;labelColor=363a4f">
+  </a>
+  <a href="#requirements">
+    <img alt="Platform Windows" src="https://img.shields.io/badge/Platform-Windows-f5a97f?style=for-the-badge&amp;labelColor=363a4f">
+  </a>
+</p>
 
-## Requirements
+**UnixPS** is a Windows-native Unix command compatibility layer for PowerShell by **Phoxy Fox**. It supplements Microsoft Coreutils with missing utilities, Windows system information, and shared terminal formatting.
 
-Windows and PowerShell 5.1 or newer. PowerShell 7.4+ is required for native byte-stream preservation. Unix mode's native color launchers use the installed Windows .NET Framework compiler/runtime and a writable local cache; no compiler or package is downloaded. Hardware commands use built-in CIM, Storage, and PnpDevice providers; access depends on Windows permissions. Unix mode discovers installed Microsoft Coreutils executables through PATH or installation registration. Oh My Posh remains independently configured.
+UnixPS provides command discovery, process environment variables, memory and hardware information, process matching, and periodic command output. Information commands support plain text and JSON, with automatic terminal colors and upstream Catppuccin Mocha, Dracula, and Nord palettes.
 
-## Installation
+## 📦 Installing
 
-The owner has installed UnixPS successfully under PowerShell 7.7.1 and verified automatic import and Oh My Posh. This refinement pass does not modify the live profile. An observed startup conflict disappeared after the owner removed Inshellisense initialization; its internal cause has not been established.
+### Requirements
 
-To try UnixPS in the current session:
+- Windows and PowerShell 5.1 or newer. Use PowerShell 7.4+ for native byte-stream preservation.
+- Installed Microsoft Coreutils for Unix mode's native file and text commands. UnixPS discovers executables through PATH or installation registration; a multicall command is not required.
+- The installed Windows .NET Framework compiler/runtime and a writable local cache for Unix mode's native color launchers. No compiler or package is downloaded.
+
+Hardware commands use built-in CIM, Storage, and PnpDevice providers; access depends on Windows permissions. Oh My Posh remains independently configured.
+
+### Current Session
+
+With the project stored at `$HOME\.unixps`, import UnixPS into your current PowerShell session:
 
 ```powershell
 Import-Module "$HOME\.unixps\UnixPS.psd1" -NoClobber -DisableNameChecking
 ```
 
-To preview or install profile initialization in the PowerShell host you intend to use:
+### Profile Initialization
+
+Run the installer in the PowerShell host you intend to use:
 
 ```powershell
 & "$HOME\.unixps\install.ps1" -WhatIf
 & "$HOME\.unixps\install.ps1"
 ```
 
-The installer appends a marked import block to `$PROFILE.CurrentUserCurrentHost`. Existing profile contents, Coreutils integration, and Oh My Posh initialization are preserved. No PATH or execution-policy settings are changed. If script execution is disabled, review your existing PowerShell policy before importing the module.
+The installer appends a marked import block to `$PROFILE.CurrentUserCurrentHost`, preserving existing profile contents, Coreutils integration, and Oh My Posh initialization. It does not change PATH or execution policy. If script execution is disabled, review your existing PowerShell policy before importing.
 
-## Commands
+### Uninstalling
+
+Run in the same PowerShell host used for installation:
+
+```powershell
+& "$HOME\.unixps\uninstall.ps1" -WhatIf
+& "$HOME\.unixps\uninstall.ps1"
+Remove-Module UnixPS
+```
+
+Uninstallation removes the recorded import block while preserving unrelated edits. Keep the adjacent `.unixps.json` installation record available. Edited import blocks are left for manual review; user configuration and dependencies are retained.
+
+## 📖 How to Use
+
+### Commands
 
 | Command | Purpose |
 | --- | --- |
@@ -60,34 +93,37 @@ free -h --verbose
 lscpu --json
 lsblk -f
 lsusb -v
+lspci
 pgrep -il 'code|powershell'
 watch -n 2 --count 3 { Get-Date }
 ```
 
-## Command Precedence
+> [!TIP]
+> Every command supports `--help`. Information commands also support `--json`, `--plain`, `--color=auto|always|never`, and `--verbose`. See the [command guide](.github/wiki/Commands.md) for supported arguments and Windows differences.
 
-The owner's configuration uses `Compatibility.CommandMode = 'Unix'`:
+### Command Precedence
+
+Choose a mode in [config.psd1](config.psd1). The included configuration selects `Unix`.
 
 | Mode | Behavior |
 | --- | --- |
 | `Unix` | Prefer UnixPS commands and discovered native Coreutils executables using reversible aliases. `ls -lah` invokes native ls; `type` invokes UnixPS. |
 | `Native` | Keep standard PowerShell precedence. Use `UnixPS\type` to bypass the Get-Content alias. |
 
-Set the mode in [config.psd1](config.psd1), or temporarily import Native mode:
+To use Native mode for an import:
 
 ```powershell
 Import-Module "$HOME\.unixps\UnixPS.psd1" -Force -NoClobber -DisableNameChecking -ArgumentList Native
 ```
 
-Unix mode intentionally changes short names in scripts as well as interactive use. Existing scripts using `ls -Filter`, `cat`, `sort`, or `type` as PowerShell aliases should use full cmdlet names such as `Get-ChildItem`, `Get-Content`, and `Sort-Object`, or run in Native mode. Existing functions are masked rather than overwritten when imported with `-NoClobber`. Unloading restores aliases still owned by UnixPS and preserves later user edits. Constant aliases and caller-local aliases can retain priority.
+> [!IMPORTANT]
+> Unix mode changes short names in scripts as well as interactive use. Scripts using `ls -Filter`, `cat`, `sort`, or `type` as PowerShell aliases should use full cmdlet names such as `Get-ChildItem`, `Get-Content`, and `Sort-Object`, or run in Native mode.
 
-Coreutils aliases target executables, preserving PowerShell's native argument handling, exit codes, and supported byte pipelines. Color-capable commands use a small native launcher; other commands stay direct. No PowerShell wrapper functions, PSReadLine hook, PATH modification, or input rewriting is added. A multicall command is not required.
+Existing functions are masked rather than overwritten with `-NoClobber`. Unloading restores aliases still owned by UnixPS and preserves later user edits. Constant and caller-local aliases can retain priority.
 
-Commands support `--help`. Information commands support `--json`, `--plain`, `--color=auto|always|never`, and `--verbose`. `watch`, `export`, and `unset` have their own options. See the [command guide](.github/wiki/Commands.md) for supported arguments and Windows differences.
+Coreutils aliases target executables, preserving native argument handling, exit codes, and supported byte pipelines. Color-capable commands use a small native launcher; other commands stay direct. No PowerShell wrapper function or input rewriting is added.
 
-For UnixPS-owned commands that support `--color`, `--colour` is an equivalent alias, including `--colour=always` and `--colour never`. Configuration and help retain the canonical `color` spelling. Native executable arguments keep their upstream spelling and behavior.
-
-## Appearance
+### Appearance
 
 Edit [config.psd1](config.psd1), then reload the module:
 
@@ -95,42 +131,38 @@ Edit [config.psd1](config.psd1), then reload the module:
 Import-Module "$HOME\.unixps\UnixPS.psd1" -Force -NoClobber -DisableNameChecking
 ```
 
-Available themes are `Default`, `Catppuccin Mocha`, `Dracula`, and `Nord`. Default inherits the terminal's ANSI palette and default foreground. The owner's `Catppuccin` configuration remains an alias for Catppuccin Mocha. Palettes use exact upstream colors with retained attribution and licenses; semantic role bindings are separate. No terminal background, Windows Terminal setting, or Oh My Posh configuration is changed.
+| Theme | Appearance |
+| --- | --- |
+| `Default` | Inherits the terminal's ANSI palette and default foreground. |
+| `Catppuccin Mocha` | Upstream Mocha palette; selected by the configured `Catppuccin` alias. |
+| `Dracula` | Upstream Dracula palette. |
+| `Nord` | Upstream Nord palette. |
 
-`Volcanic` and `Sakura` have been removed; select a supported theme explicitly. Import reports migration guidance without rewriting configuration. `Classic` remains a deprecated alias for Default with a warning about the changed appearance. See [theme sources, migration, and extension](docs/dev/themes.md).
+Palettes retain upstream colors, attribution, and licenses. Themes apply semantic foreground colors without changing the terminal background, Windows Terminal settings, or Oh My Posh configuration. See [theme sources, migration, and extension](docs/dev/themes.md).
 
-UnixPS automatically colors direct output in a supported interactive terminal. Captures, pipes, redirection, plain output, and JSON remain uncolored. `NO_COLOR` suppresses automatic color. `--color=always` forces styling, `--color=never` disables it, and JSON/plain take precedence. Human tables share available width and wrap long values. Set `Appearance.Unicode = $false` for ASCII trees and bars.
+> [!NOTE]
+> `Volcanic` and `Sakura` were removed. Select a supported theme explicitly; migration errors leave configuration unchanged. `Classic` remains a deprecated alias for Default and warns about its changed appearance.
 
-In Unix mode, `ls -lah` and native `grep` color terminal output automatically. Native `.exe` launchers add a default color option and forward the original argument text and standard handles to Coreutils. Explicit `--color=auto`, `--color=always`, and `--color=never` are left to the utility. Captures, pipes, redirection, `NO_COLOR`, and `Appearance.Color = 'Never'` suppress implicit colors. Even configured `Always` stays terminal-sensitive for native defaults; use explicit `--color=always` to force color into a pipe.
+UnixPS automatically colors direct output in supported terminals. Captures, pipes, redirection, plain output, and JSON remain uncolored. `NO_COLOR` suppresses automatic color; `--color=always` forces styling and `--color=never` disables it. JSON/plain take precedence. `--colour` is an equivalent alias in UnixPS-owned commands; native executable spellings follow the upstream utility.
 
-Launchers supply theme-derived `LS_COLORS`/`GREP_COLORS` only in the child when no existing palette is set. Native mode and direct executable paths keep their original behavior. The first Unix-mode import builds launchers into ignored `bin/.generated/`; later imports reuse them. This adds one .NET process per wrapped invocation. Missing build support fails clearly instead of silently switching to a PowerShell wrapper. Coreutils can still suppress explicit colors for `TERM=dumb`. See [native color interoperability](docs/dev/native-color.md) for limits and validation.
+Human tables share available width and wrap long values. Set `Appearance.Unicode = $false` for ASCII trees and bars.
 
-## Uninstallation
+In Unix mode, native `ls -lah` and `grep` color terminal output automatically. Explicit native color arguments keep their upstream behavior. Pipes, redirection, `NO_COLOR`, and configured `Never` suppress implicit native colors. Configured `Always` still keeps native defaults terminal-sensitive; use explicit `--color=always` to force color into a pipe.
 
-Run in the same PowerShell host used for installation:
+Native launchers use child-only theme palettes when no existing `LS_COLORS`/`GREP_COLORS` is set. First import builds them into ignored `bin/.generated/`; later imports reuse the cache. Each wrapped call adds one .NET process. Missing build support fails clearly; Native mode and direct executable paths bypass launchers. Coreutils can suppress forced colors for `TERM=dumb`. See [native color interoperability](docs/dev/native-color.md) for details.
 
-```powershell
-& "$HOME\.unixps\uninstall.ps1" -WhatIf
-& "$HOME\.unixps\uninstall.ps1"
-Remove-Module UnixPS
-```
+### Known Limitations
 
-Uninstallation removes the recorded import block while preserving unrelated edits. The adjacent `.unixps.json` installation record must remain available. Edited import blocks are left for manual review. User configuration and dependencies are retained.
+- UnixPS implements a documented subset of Unix behavior; unsupported options produce errors.
+- Empty environment values are rejected for Windows PowerShell 5.1 compatibility. Use `unset` to remove variables.
+- `pgrep` uses .NET regular expressions, excludes the current host, and cannot match inaccessible command lines.
+- `watch` directly invokes commands rather than interpreting shell strings. Use script blocks for PowerShell expressions and `-n 0.5` or quoted `'-n0.5'` for decimal intervals. Resizing and long-running child cancellation still need broader validation.
+- Hardware output uses reported Windows data. Complex storage layouts need broader validation; missing PCI addresses and segments are never inferred. PCI records sort by numeric bus/device/function, with unknown addresses last.
+- Unusual dynamic invocation or custom hosts can require `--plain` or explicit color. Default contrast depends on the terminal palette; RGB themes need truecolor support.
 
-## Known Issues
+## 🛠️ Development
 
-- This is a documented subset of Unix command behavior. Unsupported options produce errors.
-- Empty environment values are rejected for compatibility with Windows PowerShell 5.1. `unset` removes variables.
-- `pgrep` uses .NET regular expressions; inaccessible command lines cannot be matched. It excludes the current PowerShell host.
-- `watch` directly invokes commands and does not interpret shell command strings. Use a script block for PowerShell expressions. Use `-n 0.5` or quoted `'-n0.5'` for decimal intervals.
-- Hardware information is covered by fixtures and read-only Windows-provider comparisons. EFI filesystem fallback uses reported volume metadata and never mounts a partition. Complex storage layouts still need broader validation.
-- USB output groups composite interfaces only when Windows reports a present parent. PCI output sorts by numeric bus/device/function, followed by unknown addresses. PCI segment remains unknown; missing addresses are never inferred.
-- Automatic-color detection covers ordinary calls, assignments, pipelines, redirection, and consumed caller functions. Unusual dynamic invocation or custom hosts can require `--plain` or explicit color.
-- Interactive watch refresh, Q/Ctrl+C, and restoration were checked in a temporary ConPTY terminal; resizing and long-running child cancellation remain manual checks.
-
-## Development
-
-Run the parser checks and Pester suite from the repository:
+Run the parser checks, Pester suite, and integration checks from the repository:
 
 ```powershell
 .\tests\run.ps1
@@ -138,6 +170,16 @@ Run the parser checks and Pester suite from the repository:
 .\tests\native-color.ps1
 ```
 
-Optional read-only provider comparisons are in `tests/live.ps1`; PTY/manual terminal checks are in `tests/terminal.ps1` and `tests/native-color-terminal.ps1`. The suite runs under Windows PowerShell 5.1 and PowerShell 7.7.1. Byte-exact host pipelines are tested only on 7.4+; launcher handle forwarding is also tested independently on both hosts.
+The suite runs under Windows PowerShell 5.1 and PowerShell 7.7.1. Native host byte pipelines require 7.4+; launcher handle forwarding is tested independently on both hosts. Optional read-only provider comparisons are in `tests/live.ps1`; terminal checks are in `tests/terminal.ps1`, `tests/native-color-terminal.ps1`, and `tests/theme-terminal.ps1`.
 
-See [architecture and validation](docs/dev/architecture.md) and [agent context](docs/agents/context.md). The wiki directory holds user documentation for possible future publication; it is not published. Development reports and `CHANGELOG.md` remain local and excluded from Git.
+See [architecture and validation](docs/dev/architecture.md) for implementation details. The [command guide](.github/wiki/Commands.md) is stored locally for possible future wiki publication. Development reports and `CHANGELOG.md` remain local and excluded from Git.
+
+## 🌟 Credits
+
+Author: **Phoxy Fox**
+
+Terminal icon: **Tabler Icons**, by **Paweł Kuna**, under the [MIT license](.github/assets/LICENSE-tabler-icons.txt). [Asset sources and modifications](.github/assets/README.md).
+
+Native file and text commands: **Microsoft Coreutils**
+
+Color schemes: **Catppuccin**, **Dracula**, and **Nord**. Upstream authors, pinned definitions, and retained license notices are listed in the [theme documentation](docs/dev/themes.md#upstream-definitions-and-attribution).

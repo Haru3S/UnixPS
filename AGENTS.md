@@ -32,6 +32,8 @@ UnixPS is a Windows-native Unix command compatibility layer for PowerShell that 
 
 Follow the owner's established documentation style from repositories under [Haru3S](https://github.com/Haru3S).
 
+Use the owner's Source-Footsteps README as the presentation template: centered project branding, an `h3` title and `h6` subtitle, a centered badge row, a concise introduction, emoji-prefixed sections such as Installing, How to Use, and Credits, and GitHub note/tip callouts where useful. Include logos, artwork, screenshots, and repository/release/license badges only when applicable assets and destinations exist. Store README artwork in `.github/assets/` with upstream provenance and applicable third-party licenses. Adapt branding and content to UnixPS; do not copy another project's identity, personal details, or unrelated instructions.
+
 - `README.md` provides the project overview and essential usage information.
 - `.github/wiki/` contains clear and accessible user-facing technical documentation. Publication remains inactive.
 - `docs/dev/` contains technical documentation intended for developers.
