@@ -9,4 +9,4 @@ Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -i
 if ($parseErrors.Count) { $parseErrors | Format-List; exit 1 }
 $ErrorActionPreference='Continue'
 $result=Invoke-Pester -Script (Join-Path $PSScriptRoot 'UnixPS.Tests.ps1') -PassThru
-if ($result.FailedCount) { exit 1 }
+if (-not $result -or $result.TotalCount -eq 0 -or $result.FailedCount) { exit 1 }

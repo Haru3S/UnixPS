@@ -1,6 +1,6 @@
 function free {
     $tokens=$args
-    Invoke-UnixPSCommand 'free' {
+    Invoke-UnixPSCommand 'free' -Invocation $MyInvocation -Body {
         $spec=Get-UnixPSCommonOptions
         foreach($entry in @{ h='human'; human='human'; b='bytes'; bytes='bytes'; k='kibi'; kibibytes='kibi'; m='mebi'; mebibytes='mebi'; g='gibi'; gibibytes='gibi' }.GetEnumerator()) { $spec[$entry.Key]=$entry.Value }
         $p=Read-UnixPSArguments $tokens $spec
@@ -22,7 +22,10 @@ function free {
         })
         Write-UnixPSData $rows @('Name','Total','Used','Available','Usage') $p.Options @('Total','Used','Available','Usage')
         if ($p.Options['verbose'] -or $script:Config.Appearance.Verbose) {
-            foreach($r in $raw) { '{0,-8} {1} {2}' -f $r.Name,(Format-UnixPSBar $r.Used $r.Total),(Format-UnixPSPercent $r.Used $r.Total) }
+            foreach($r in $raw) {
+                $role=if ($r.Total -gt 0 -and $r.Used/$r.Total -ge 0.95) { 'Error' } elseif ($r.Total -gt 0 -and $r.Used/$r.Total -ge 0.8) { 'Warning' } else { 'Success' }
+                '{0} {1} {2}' -f (Format-UnixPSStyle $r.Name.PadRight(8) 'Secondary' $p.Options),(Format-UnixPSStyle (Format-UnixPSBar $r.Used $r.Total) $role $p.Options),(Format-UnixPSStyle (Format-UnixPSPercent $r.Used $r.Total) 'Numeric' $p.Options)
+            }
         }
     }
 }

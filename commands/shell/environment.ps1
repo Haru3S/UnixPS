@@ -1,6 +1,6 @@
 function export {
     $tokens = $args
-    Invoke-UnixPSCommand 'export' {
+    Invoke-UnixPSCommand 'export' -Invocation $MyInvocation -Body {
         $p = Read-UnixPSArguments $tokens @{ help='help'; p='print' }
         if ($p.Options['help']) { Write-UnixPSHelp 'export' 'Set process environment variables.' '[NAME=VALUE ...] | -p' '    -p                 List process environment'; return }
         if ($p.Options['print'] -and $p.Operands.Count) { throw '-p does not accept assignments' }
@@ -20,7 +20,7 @@ function export {
 }
 function unset {
     $tokens = $args
-    Invoke-UnixPSCommand 'unset' {
+    Invoke-UnixPSCommand 'unset' -Invocation $MyInvocation -Body {
         $p = Read-UnixPSArguments $tokens @{ help='help'; v='variables' }
         if ($p.Options['help']) { Write-UnixPSHelp 'unset' 'Remove process environment variables.' '[-v] NAME ...' '    -v                 Environment variables only'; return }
         if (-not $p.Operands.Count) { throw 'at least one environment name is required' }

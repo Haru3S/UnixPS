@@ -1,6 +1,6 @@
 function pgrep {
     $tokens=$args
-    Invoke-UnixPSCommand 'pgrep' {
+    Invoke-UnixPSCommand 'pgrep' -Invocation $MyInvocation -Body {
         $spec=Get-UnixPSCommonOptions
         foreach($entry in @{ l='list-name'; 'list-name'='list-name'; c='count'; count='count'; i='ignore-case'; 'ignore-case'='ignore-case'; x='exact'; exact='exact'; v='inverse'; inverse='inverse'; f='full'; full='full'; a='list-full'; 'list-full'='list-full' }.GetEnumerator()) { $spec[$entry.Key]=$entry.Value }
         $p=Read-UnixPSArguments $tokens $spec

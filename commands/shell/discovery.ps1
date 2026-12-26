@@ -1,6 +1,6 @@
 function which {
     $tokens = $args
-    Invoke-UnixPSCommand 'which' {
+    Invoke-UnixPSCommand 'which' -Invocation $MyInvocation -Body {
         $spec = Get-UnixPSCommonOptions; $spec['a']='all'; $spec['all']='all'
         $p = Read-UnixPSArguments $tokens $spec
         if ($p.Options['help']) { Write-UnixPSHelp 'which' 'Locate external commands using PowerShell PATH resolution.' '[-a] COMMAND ...' '    -a, --all          All executable and script matches' -Presentation; return }
@@ -18,7 +18,7 @@ function which {
 }
 function type {
     $tokens = $args
-    Invoke-UnixPSCommand 'type' {
+    Invoke-UnixPSCommand 'type' -Invocation $MyInvocation -Body {
         $spec=Get-UnixPSCommonOptions; $spec['a']='all'; $spec['t']='kind'; $spec['p']='path'
         $p=Read-UnixPSArguments $tokens $spec
         if ($p.Options['help']) { Write-UnixPSHelp 'type' 'Identify PowerShell command resolution.' '[-a] [-t | -p] NAME ...' "    -a                 All matches`n    -t                 Command type only`n    -p                 Path only for external commands" -Presentation; return }

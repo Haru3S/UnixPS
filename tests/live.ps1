@@ -27,6 +27,15 @@ foreach($disk in $disks) {
     if (@($storage | Where-Object Parent -eq $disk.Path).Count -ne $partitions.Count) { throw 'Partition association count differs from Storage.' }
 }
 'PASS: disk sizes and partition associations'
+$windowsVolumes=@(Get-CimInstance Win32_Volume)
+foreach($partition in @($storage | Where-Object Type -eq partition)) {
+    foreach($path in $partition.AccessPaths) {
+        $reported=@($windowsVolumes | Where-Object DeviceID -eq $path)
+        if ($reported.Count -and $reported[0].FileSystem -and $partition.FileSystem -notmatch [regex]::Escape($reported[0].FileSystem)) { throw 'Partition filesystem differs from Windows volume metadata.' }
+    }
+    if ($partition.Mountpoint -match '\\\\\?\\Volume\{') { throw 'Default mountpoint contains a volume GUID path.' }
+}
+'PASS: reported volume filesystems and meaningful mountpoints'
 $devices=@(Get-PnpDevice -PresentOnly)
 foreach($bus in @('USB','PCI')) {
     $result=& "UnixPS\ls$($bus.ToLowerInvariant())" --json | ConvertFrom-Json

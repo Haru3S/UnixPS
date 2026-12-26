@@ -1,7 +1,7 @@
 function watch {
     $tokens=$args
     $pipelineUsed=$MyInvocation.PipelineLength -gt 1
-    Invoke-UnixPSCommand 'watch' {
+    Invoke-UnixPSCommand 'watch' -Invocation $MyInvocation -Body {
         # Stop at command operand so child options belong to the child.
         $p=Read-UnixPSArguments $tokens @{ help='help'; n='interval:'; interval='interval:'; exec='exec'; x='exec'; count='count:'; t='no-title'; 'no-title'='no-title' } -StopAtOperand
         if ($p.Options['help']) { Write-UnixPSHelp 'watch' 'Periodically invoke a command with literal PowerShell arguments.' '[-n SECONDS] [--count N] [--] COMMAND [ARG ...]' "    -n, --interval N   Delay after each run, default 2 seconds`n    -x, --exec         Direct invocation (always used)`n    -t, --no-title     Hide title`n    --count N          Finite snapshots, required without a terminal`n    COMMAND may also be a PowerShell script block"; return }
@@ -15,6 +15,8 @@ function watch {
         if (-not $interactive -and -not $count) { throw 'noninteractive use requires --count N' }
         $command=$p.Operands[0]; $child=@(); if ($p.Operands.Count -gt 1) { $child=@($p.Operands[1..($p.Operands.Count-1)]) }
         $esc=[char]27; $iteration=0
+        $cursorWasVisible=$true
+        if ($interactive) { try { $cursorWasVisible=[Console]::CursorVisible } catch { } }
         try {
             if ($interactive) { [Console]::Write("$esc[?1049h$esc[?25l") }
             do {
@@ -31,6 +33,11 @@ function watch {
                 if ($count -and $iteration -ge $count) { break }
                 Start-Sleep -Milliseconds ([int]($interval*1000))
             } while ($true)
-        } finally { if ($interactive) { [Console]::Write("$esc[?25h$esc[?1049l") } }
+        } finally {
+            if ($interactive) {
+                $cursor=if ($cursorWasVisible) { "$esc[?25h" } else { "$esc[?25l" }
+                [Console]::Write("$cursor$esc[?1049l")
+            }
+        }
     }
 }

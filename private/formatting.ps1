@@ -20,10 +20,19 @@ function Format-UnixPSTreeName($Name, [bool]$Last) {
     $prefix = if ($Last) { '`-' } else { '|-' }; "$prefix$Name"
 }
 function Write-UnixPSData {
-    param([object[]]$Rows, [string[]]$Columns, [hashtable]$Options, [string[]]$Numeric = @(), [switch]$KeyValue)
+    param([object[]]$Rows, [string[]]$Columns, [hashtable]$Options, [string[]]$Numeric = @(), [switch]$KeyValue, [hashtable]$Labels = @{}, [hashtable]$Roles = @{})
     if ($Options.ContainsKey('json')) { ConvertTo-Json -InputObject @($Rows) -Depth 12; return }
     if ($KeyValue) {
-        foreach ($row in $Rows) { foreach ($p in $row.PSObject.Properties) { '{0,-24} {1}' -f ($p.Name+':'),(Format-UnixPSStyle $p.Value 'Neutral' $Options) } }; return
+        foreach ($row in $Rows) {
+            $labelWidth=0
+            foreach ($p in $row.PSObject.Properties) { $label=if ($Labels.ContainsKey($p.Name)) { $Labels[$p.Name] } else { $p.Name }; $labelWidth=[Math]::Max($labelWidth,$label.Length+1) }
+            foreach ($p in $row.PSObject.Properties) {
+                $label=if ($Labels.ContainsKey($p.Name)) { $Labels[$p.Name] } else { $p.Name }
+                $value=if ($null -eq $p.Value) { 'unknown' } else { [string]$p.Value }
+                $role=if ($Roles.ContainsKey($p.Name)) { $Roles[$p.Name] } elseif ($p.Value -is [ValueType]) { 'Numeric' } else { 'Neutral' }
+                (Format-UnixPSStyle (($label+':').PadRight($labelWidth)) 'Secondary' $Options)+'  '+(Format-UnixPSStyle $value $role $Options)
+            }
+        }; return
     }
     if (-not $Rows.Count) { return }
     $terminalWidth=Get-UnixPSWidth
@@ -31,8 +40,7 @@ function Write-UnixPSData {
         foreach ($row in $Rows) {
             foreach ($col in $Columns) {
                 $line=('{0}: {1}' -f $col,$row.$col) -replace '[\x00-\x1f\x7f]', '?'
-                if ($line.Length -gt $terminalWidth) { $line=$line.Substring(0,$terminalWidth-1)+'~' }
-                Format-UnixPSStyle $line 'Neutral' $Options
+                for($offset=0;$offset -lt $line.Length;$offset+=$terminalWidth) { Format-UnixPSStyle $line.Substring($offset,[Math]::Min($terminalWidth,$line.Length-$offset)) 'Neutral' $Options }
             }
             ''
         }
@@ -40,19 +48,36 @@ function Write-UnixPSData {
     }
     $widths = @{}
     foreach ($col in $Columns) {
-        $max = $col.Length
+        $label=if ($Labels.ContainsKey($col)) { $Labels[$col] } else { $col }
+        $max = $label.Length
         foreach ($row in $Rows) { $max = [Math]::Max($max, ([string]$row.$col).Length) }
-        $widths[$col] = [Math]::Min($max, [Math]::Max(8,[int]((Get-UnixPSWidth)/$Columns.Count)-2))
+        $widths[$col] = $max
+    }
+    # Allocate spare width to the fields that need it rather than capping every
+    # column equally. Wrap when the complete row cannot fit; retain every value.
+    $available=$terminalWidth-2*($Columns.Count-1)
+    while (($widths.Values | Measure-Object -Sum).Sum -gt $available) {
+        $largest=$Columns | Sort-Object { $widths[$_] } -Descending | Select-Object -First 1
+        $widths[$largest]--
     }
     foreach ($row in @($null) + $Rows) {
-        $cells = foreach ($col in $Columns) {
-            $value = if ($null -eq $row) { $col.ToUpperInvariant() } else { [string]$row.$col }
+        $values=@{}; $height=1
+        foreach ($col in $Columns) {
+            $label=if ($Labels.ContainsKey($col)) { $Labels[$col] } else { $col }
+            $value = if ($null -eq $row) { $label.ToUpperInvariant() } else { [string]$row.$col }
             $value = $value -replace '[\x00-\x1f\x7f]', '?'
-            if ($value.Length -gt $widths[$col]) { $value = $value.Substring(0,$widths[$col]-1)+'~' }
-            $value = if ($col -in $Numeric) { $value.PadLeft($widths[$col]) } else { $value.PadRight($widths[$col]) }
-            $role = if ($null -eq $row) { 'Secondary' } elseif ($col -in $Numeric) { 'Numeric' } else { 'Primary' }
-            Format-UnixPSStyle $value $role $Options
+            $values[$col]=$value
+            $height=[Math]::Max($height,[int][Math]::Ceiling($value.Length/[double]$widths[$col]))
         }
-        $cells -join '  '
+        for ($line=0;$line -lt $height;$line++) {
+            $cells=foreach ($col in $Columns) {
+                $offset=$line*$widths[$col]
+                $value=if ($offset -lt $values[$col].Length) { $values[$col].Substring($offset,[Math]::Min($widths[$col],$values[$col].Length-$offset)) } else { '' }
+                $value=if ($col -in $Numeric) { $value.PadLeft($widths[$col]) } else { $value.PadRight($widths[$col]) }
+                $role=if ($null -eq $row) { 'Secondary' } elseif ($Roles.ContainsKey($col)) { $Roles[$col] } elseif ($col -in $Numeric) { 'Numeric' } elseif ($col -eq $Columns[0]) { 'Primary' } else { 'Neutral' }
+                Format-UnixPSStyle $value $role $Options
+            }
+            ($cells -join '  ').TrimEnd()
+        }
     }
 }

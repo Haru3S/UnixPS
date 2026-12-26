@@ -7,6 +7,8 @@ function Read-UnixPSConfiguration {
     foreach ($key in @('StrictArguments', 'RespectNoColor')) {
         if ($c.Compatibility[$key] -isnot [bool]) { throw "UnixPS: Compatibility.$key must be boolean." }
     }
+    if (-not $c.Compatibility.ContainsKey('CommandMode')) { $c.Compatibility.CommandMode = 'Native' }
+    if ($c.Compatibility.CommandMode -notin @('Unix', 'Native')) { throw 'UnixPS: CommandMode must be Unix or Native.' }
     if (-not $c.Compatibility.StrictArguments) { throw 'UnixPS: StrictArguments must remain true; permissive parsing is unsupported.' }
     if ($c.Appearance.Icons) { throw 'UnixPS: icons are unsupported; set Icons to false.' }
     if ($c.Appearance.Color -notin @('Auto', 'Always', 'Never')) { throw 'UnixPS: Color must be Auto, Always, or Never.' }

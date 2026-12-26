@@ -1,7 +1,7 @@
 $root=Split-Path $PSScriptRoot -Parent
 $manifest=Join-Path $root 'UnixPS.psd1'
 $originalType=(Get-Alias type).Definition
-Import-Module $manifest -Force -DisableNameChecking -NoClobber
+Import-Module $manifest -Force -DisableNameChecking -NoClobber -ArgumentList Native
 
 Describe 'UnixPS module and shell coexistence' {
     It 'declares eleven exported functions and the correct author' {
@@ -38,14 +38,14 @@ Describe 'UnixPS module and shell coexistence' {
     It 'unloads without removing preexisting aliases' {
         Remove-Module UnixPS
         (Get-Alias type).Definition | Should Be $originalType
-        Import-Module $manifest -DisableNameChecking -NoClobber
+        Import-Module $manifest -DisableNameChecking -NoClobber -ArgumentList Native
     }
     It 'leaves prompt and input-handler definitions untouched' {
         $beforePrompt=(Get-Command prompt).Definition
         function global:PSConsoleHostReadLine { 'UnixPS fixture input handler' }
         try {
             Remove-Module UnixPS
-            Import-Module $manifest -DisableNameChecking -NoClobber
+            Import-Module $manifest -DisableNameChecking -NoClobber -ArgumentList Native
             (Get-Command prompt).Definition | Should Be $beforePrompt
             PSConsoleHostReadLine | Should Be 'UnixPS fixture input handler'
         } finally { Remove-Item Function:\PSConsoleHostReadLine }
@@ -87,13 +87,13 @@ InModuleScope UnixPS {
             (Read-UnixPSArguments @('--color','always') @{color='color:'}).Options.color | Should Be 'always'
         }
         It 'is case sensitive and rejects unknown options' {
-            { Read-UnixPSArguments @('-H') @{h='human'} } | Should Throw
-            { Read-UnixPSArguments @('--bad') @{} } | Should Throw
+            $caught=$false; try { Read-UnixPSArguments @('-H') @{h='human'} | Out-Null } catch { $caught=$true }; $caught | Should Be $true
+            $caught=$false; try { Read-UnixPSArguments @('--bad') @{} | Out-Null } catch { $caught=$true }; $caught | Should Be $true
         }
         It 'rejects missing values and values on flags' {
-            { Read-UnixPSArguments @('--color') @{color='color:'} } | Should Throw
-            { Read-UnixPSArguments @('--plain=yes') @{plain='plain'} } | Should Throw
-            { Read-UnixPSArguments @('--color=invalid') @{color='color:'} } | Should Throw
+            $caught=$false; try { Read-UnixPSArguments @('--color') @{color='color:'} | Out-Null } catch { $caught=$true }; $caught | Should Be $true
+            $caught=$false; try { Read-UnixPSArguments @('--plain=yes') @{plain='plain'} | Out-Null } catch { $caught=$true }; $caught | Should Be $true
+            $caught=$false; try { Read-UnixPSArguments @('--color=invalid') @{color='color:'} | Out-Null } catch { $caught=$true }; $caught | Should Be $true
         }
         It 'preserves child command options after the command operand' {
             $p=Read-UnixPSArguments @('-n1','cmd','--child','-x') @{n='interval:'} -StopAtOperand
@@ -125,6 +125,26 @@ InModuleScope UnixPS {
                 Test-UnixPSColor @{color='always'} | Should Be $true
             } finally { [Environment]::SetEnvironmentVariable('NO_COLOR',$saved,'Process') }
         }
+        It 'enables automatic color for terminal-bound output and disables it for captures' {
+            $saved=[Environment]::GetEnvironmentVariable('NO_COLOR')
+            try {
+                Remove-Item Env:NO_COLOR -ErrorAction SilentlyContinue
+                Mock Test-UnixPSOutputContext { $true }
+                Invoke-UnixPSCommand 'fixture' { Test-UnixPSColor @{} } | Should Be $true
+                Invoke-UnixPSCommand 'fixture' { Test-UnixPSColor @{color='never'} } | Should Be $false
+                Mock Test-UnixPSOutputContext { $false }
+                Invoke-UnixPSCommand 'fixture' { Test-UnixPSColor @{} } | Should Be $false
+                Invoke-UnixPSCommand 'fixture' { Test-UnixPSColor @{color='always'} } | Should Be $true
+            } finally { [Environment]::SetEnvironmentVariable('NO_COLOR',$saved,'Process') }
+        }
+        It 'detects output consumption from syntax rather than console redirection alone' {
+            foreach($line in @('free | Out-String','$capture = free','free > output.txt','@(free)','$(free)','(free)')) {
+                $invocation=[pscustomobject]@{PipelineLength=1;ScriptName='';Line=$line;ScriptLineNumber=1;OffsetInLine=$line.IndexOf('free')+1}
+                Test-UnixPSInvocationOutput $invocation | Should Be $false
+            }
+            $invocation=[pscustomobject]@{PipelineLength=1;ScriptName='';Line='free -h';ScriptLineNumber=1;OffsetInLine=1}
+            Test-UnixPSInvocationOutput $invocation | Should Be $true
+        }
         It 'formats binary sizes and zero-total percentages' {
             ConvertTo-UnixPSBytes 1073741824 | Should Be '1.0 GiB'
             Format-UnixPSPercent 0 0 | Should Be 'n/a'
@@ -140,8 +160,9 @@ InModuleScope UnixPS {
         It 'handles narrow tables and numeric alignment' {
             Mock Get-UnixPSWidth { 20 }
             $output=@(Write-UnixPSData @([pscustomobject]@{Name='averylongdevicename';Size=12}) @('Name','Size') @{} @('Size'))
-            $output[1] | Should Match '~'
-            $output[1].Length | Should Be 14
+            ($output -join '') | Should Not Match '~'
+            @($output | Where-Object Length -gt 20).Count | Should Be 0
+            $output.Count | Should BeGreaterThan 2
         }
         It 'serializes an empty result as a JSON array' {
             ((Write-UnixPSData @() @() @{json=$true}) -replace '\s','') | Should Be '[]'
@@ -154,7 +175,7 @@ InModuleScope UnixPS {
         }
         It 'rejects invalid configuration at import' {
             Mock Import-PowerShellDataFile { @{Appearance=@{Theme='default';Color='wrong';Icons=$false;Unicode=$true;Verbose=$false};Compatibility=@{StrictArguments=$true;RespectNoColor=$true}} }
-            { Read-UnixPSConfiguration } | Should Throw
+            $caught=$false; try { Read-UnixPSConfiguration | Out-Null } catch { $caught=$true }; $caught | Should Be $true
         }
     }
 
@@ -188,7 +209,7 @@ InModuleScope UnixPS {
             $data=lscpu --json | ConvertFrom-Json
             $data[0].LogicalProcessors | Should Be 8
             $data[0].Cores | Should Be 4
-            $data[0].Architecture | Should Be 'x64'
+            $data[0].Architecture | Should Be 'x86_64'
         }
         It 'reports provider errors without invented output' {
             Mock Get-UnixPSCim { throw 'provider denied' }
@@ -198,11 +219,15 @@ InModuleScope UnixPS {
     }
 
     Describe 'Storage and PnP transformations' {
+        BeforeEach {
+        Mock Get-UnixPSCim { @() }
+        Mock Get-UnixPSDeviceProperties { @{} }
         Mock Get-Disk { [pscustomobject]@{ Number=0; Path='WindowsDiskPath0'; Size=1GB; FriendlyName='Fixture disk' } }
         Mock Get-Partition { New-CimInstance -Namespace 'root/Microsoft/Windows/Storage' -ClassName MSFT_Partition -ClientOnly -Property @{ DiskId='WindowsDiskId0'; PartitionNumber=[uint32]1; Size=[uint64]512MB; AccessPaths=[string[]]@('Z:\') } }
         Mock Get-Volume { [pscustomobject]@{ FileSystemType='NTFS' } }
         Mock Get-PnpDevice {
             @([pscustomobject]@{InstanceId='USB\VID_1234&PID_ABCD\fixture';FriendlyName='USB fixture';Class='USB';Status='OK'},[pscustomobject]@{InstanceId='PCI\VEN_1234&DEV_ABCD\fixture';FriendlyName='PCI fixture';Class='System';Status='OK'})
+        }
         }
         It 'associates partitions with Windows disks and volumes' {
             $rows=lsblk -f --json | ConvertFrom-Json
@@ -220,6 +245,46 @@ InModuleScope UnixPS {
             $pci=lspci --json | ConvertFrom-Json
             $usb[0].Name | Should Be 'USB fixture'
             $pci[0].Name | Should Be 'PCI fixture'
+        }
+        It 'reads EFI filesystems from a matching unmounted Windows volume without inference' {
+            $guidPath='\\?\Volume{fixture}\'
+            Mock Get-Partition { New-CimInstance -Namespace 'root/Microsoft/Windows/Storage' -ClassName MSFT_Partition -ClientOnly -Property @{ DiskId='WindowsDiskId0'; PartitionNumber=[uint32]1; Size=[uint64]512MB; AccessPaths=[string[]]@('\\?\Volume{fixture}\') } }
+            Mock Get-Volume { @() }
+            Mock Get-UnixPSCim { [pscustomobject]@{DeviceID='\\?\Volume{fixture}\';FileSystem='FAT32';Label='ESP'} }
+            $rows=lsblk -f --json | ConvertFrom-Json
+            $rows[1].FileSystem | Should Be 'FAT32'
+            $rows[1].Mountpoint | Should BeNullOrEmpty
+            $rows[1].AccessPaths[0] | Should Be $guidPath
+        }
+        It 'does not assume an EFI filesystem if Windows volume metadata is missing' {
+            Mock Get-Volume { @() }
+            $rows=lsblk --json | ConvertFrom-Json
+            $rows[1].FileSystem | Should BeNullOrEmpty
+        }
+        It 'validates upstream-style storage column names' {
+            (lsblk -o 'NAME,FSTYPE,MOUNTPOINTS' --plain | Out-String) | Should Match 'FSTYPE'
+            lsblk -o UUID 2>$null
+            $LASTEXITCODE | Should Be 2
+        }
+        It 'parses USB IDs and groups only interfaces with verified present parents' {
+            Mock Get-PnpDevice { @([pscustomobject]@{InstanceId='USB\VID_1234&PID_ABCD\physical';FriendlyName='Physical';Class='USB';Status='OK'},[pscustomobject]@{InstanceId='USB\VID_1234&PID_ABCD&MI_00\interface';FriendlyName='Interface';Class='HID';Status='OK'}) }
+            Mock Get-UnixPSDeviceProperties { @{'USB\VID_1234&PID_ABCD&MI_00\interface'=@{'DEVPKEY_Device_Parent'='USB\VID_1234&PID_ABCD\physical'}} }
+            $rows=lsusb --json | ConvertFrom-Json
+            $rows.Count | Should Be 2
+            $rows[0].Id | Should Be '1234:abcd'
+            (lsusb --plain | Out-String) | Should Not Match 'Interface'
+            (lsusb --all --plain | Out-String) | Should Match 'Interface'
+        }
+        It 'decodes PCI BDF only from valid Windows bus and address properties' {
+            Mock Get-UnixPSDeviceProperties { @{'PCI\VEN_1234&DEV_ABCD\fixture'=@{'DEVPKEY_Device_BusNumber'=4;'DEVPKEY_Device_Address'=131075;'DEVPKEY_Device_LocationInfo'='reported Windows location'}} }
+            $rows=lspci --json | ConvertFrom-Json
+            $rows[0].Id | Should Be '1234:abcd'
+            $rows[0].Address | Should Be '04:02.3'
+            $rows[0].Segment | Should BeNullOrEmpty
+        }
+        It 'keeps PCI addresses unknown when optional properties are absent' {
+            $rows=lspci --json | ConvertFrom-Json
+            $rows[0].Address | Should BeNullOrEmpty
         }
     }
 
@@ -291,7 +356,7 @@ Describe 'Process selection and finite watch' {
         if (-not (Test-Path -LiteralPath $core)) { Set-TestInconclusive 'Local Coreutils installation absent'; return }
         $before=& $core printf 'unixps\n' | & $core wc -l
         Remove-Module UnixPS
-        Import-Module $manifest -DisableNameChecking -NoClobber
+        Import-Module $manifest -DisableNameChecking -NoClobber -ArgumentList Native
         $after=& $core printf 'unixps\n' | & $core wc -l
         $after.Trim() | Should Be '1'
         $after | Should Be $before
@@ -345,7 +410,7 @@ Describe 'Isolated current-user profile lifecycle' {
         & (Join-Path $root 'install.ps1') -ProfilePath $profileFile
         $text=[IO.File]::ReadAllText($profileFile).Replace('-NoClobber','-Force')
         [IO.File]::WriteAllText($profileFile,$text)
-        { & (Join-Path $root 'uninstall.ps1') -ProfilePath $profileFile } | Should Throw
+        $caught=$false; try { & (Join-Path $root 'uninstall.ps1') -ProfilePath $profileFile | Out-Null } catch { $caught=$true }; $caught | Should Be $true
         Test-Path -LiteralPath ($profileFile+'.unixps.json') | Should Be $true
     }
     It 'preserves a UTF-8 BOM through installation and removal' {
