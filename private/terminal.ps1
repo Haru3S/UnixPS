@@ -4,9 +4,7 @@ function Get-UnixPSWidth {
         if ($Host.UI.RawUI.WindowSize.Width -gt 0) {
             return [Math]::Max(20, $Host.UI.RawUI.WindowSize.Width)
         }
-    } catch {
-
-    }
+    } catch {}
     80
 }
 function Test-UnixPSColor($Options) {

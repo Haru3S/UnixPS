@@ -51,9 +51,7 @@ function watch {
         if ($interactive) {
             try {
                 $cursorWasVisible = [Console]::CursorVisible
-            } catch {
-
-            }
+            } catch {}
         }
         $native = $null
         $activeNative = $null

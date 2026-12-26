@@ -8,9 +8,7 @@ function Read-UnixPSArguments {
     foreach ($k in $Spec.Keys) {
         $map.Add($k, $Spec[$k])
     }
-    $options = @{
-
-    }
+    $options = @{}
     $operands = [System.Collections.Generic.List[object]]::new()
     $ended = $false
     for ($i = 0; $i -lt $Tokens.Count; $i++) {

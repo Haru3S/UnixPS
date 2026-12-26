@@ -194,23 +194,15 @@ function Initialize-UnixPSCompatibility {
         Aliases = [System.Collections.Generic.List[object]]::new()
         Coreutils = @()
         Functions = @()
-        NativeColor = @{
-
-        }
-        CallerFunctions = @{
-
-        }
-        CallerAliases = @{
-
-        }
+        NativeColor = @{}
+        CallerFunctions = @{}
+        CallerAliases = @{}
     }
     if ($script:Config.Compatibility.CommandMode -eq 'Native') {
         return
     }
     try {
-        foreach ($function in (& $script:AliasBridge 'Functions' @{
-
-        })) {
+        foreach ($function in (& $script:AliasBridge 'Functions' @{})) {
             $script:CompatibilityState.CallerFunctions[$function.Name] = $function
         }
         foreach ($alias in (Get-Alias -Scope Global)) {

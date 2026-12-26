@@ -1,8 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 function ConvertTo-UnixPSNativePalette($Command) {
-    $colors = @{
-
-    }
+    $colors = @{}
     foreach ($role in @('Primary', 'Success', 'Numeric', 'Warning', 'Error', 'Reference', 'Secondary', 'Neutral')) {
         $colors[$role] = $script:Theme[$role]
     }

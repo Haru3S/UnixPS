@@ -11,9 +11,7 @@ function Assert-UnixPS($Condition, $Message) {
 }
 $version = [IO.File]::ReadAllText((Join-Path $root 'version.txt')).Trim()
 Assert-UnixPS ($version -cmatch '^\d+\.\d+\.\d+$' -and $version -eq (Test-ModuleManifest $manifest).Version.ToString()) 'version.txt matches the module version'
-$original = @{
-
-}
+$original = @{}
 foreach ($name in @('ls', 'type', 'sort', 'tee', 'sleep')) {
     $alias = Get-Alias $name -Scope Global -ErrorAction SilentlyContinue
     if ($alias) {

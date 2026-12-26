@@ -10,9 +10,7 @@ if ($CommandMode -notin @('', 'Unix', 'Native')) {
 }
 $script:UnixPSRoot = $PSScriptRoot
 $script:ConfigurationPath = $ConfigurationPath
-$script:StartupTimings = [ordered]@{
-
-}
+$script:StartupTimings = [ordered]@{}
 $startupClock = [Diagnostics.Stopwatch]::StartNew()
 foreach ($file in @('configuration', 'themes', 'arguments', 'terminal', 'formatting', 'native', 'watch', 'compatibility')) {
     . (Join-Path $PSScriptRoot "private/$file.ps1")

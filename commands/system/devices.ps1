@@ -1,22 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 function Get-UnixPSDeviceProperties($Devices, [string[]]$Keys) {
     if (-not $Devices.Count) {
-        return @{
-
-        }
+        return @{}
     }
-    $values = @{
-
-    }
+    $values = @{}
     # Optional device properties can be missing or restricted independently of enumeration.
     foreach ($property in @(Get-PnpDeviceProperty -InstanceId @($Devices.InstanceId) -KeyName $Keys -ErrorAction SilentlyContinue)) {
         if ($property.Type -eq 'Empty' -or $null -eq $property.Data) {
             continue
         }
         if (-not $values.ContainsKey($property.InstanceId)) {
-            $values[$property.InstanceId] = @{
-
-            }
+            $values[$property.InstanceId] = @{}
         }
         $values[$property.InstanceId][$property.KeyName] = $property.Data
     }
@@ -46,9 +40,7 @@ function Get-UnixPSDevices($Bus, $Tokens) {
     } else {
         @('DEVPKEY_Device_Parent')
     }
-    $properties = @{
-
-    }
+    $properties = @{}
     try {
         $properties = Get-UnixPSDeviceProperties $devices $keys
     } catch {
@@ -74,9 +66,7 @@ function Get-UnixPSDevices($Bus, $Tokens) {
         $values = if ($properties.ContainsKey($id)) {
             $properties[$id]
         } else {
-            @{
-
-            }
+            @{}
         }
         $address = $null
         $busNumber = $null

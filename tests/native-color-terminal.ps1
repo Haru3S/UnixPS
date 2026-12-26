@@ -23,9 +23,7 @@ try {
     $path = Join-Path $root 'commands'
     $file = Join-Path $fixture 'input.txt'
     [IO.File]::WriteAllText($file, "native-color-hit`n--color=never`n")
-    $candidateEnvironment = @{
-
-    }
+    $candidateEnvironment = @{}
     foreach ($name in @('LS_COLORS', 'CLICOLOR', 'LS_OPTIONS')) {
         $candidateEnvironment[$name] = [Environment]::GetEnvironmentVariable($name)
     }

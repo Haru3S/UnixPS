@@ -120,9 +120,7 @@ try {
         if ($inventory.PackageId -ne 'UnixPS' -or $inventory.Version -notmatch '^\d+\.\d+\.\d+$') {
             throw 'A verified UnixPS runtime payload is required.'
         }
-        $seen = @{
-
-        }
+        $seen = @{}
         foreach ($file in $inventory.Files) {
             $path = Assert-PackagePath (Join-Path $PackagePath $file.Path) $PackagePath
             if ($seen.ContainsKey($file.Path) -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $file.SHA256) {

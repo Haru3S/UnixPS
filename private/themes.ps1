@@ -35,9 +35,7 @@ function Read-UnixPSTheme {
             throw "UnixPS: license notice missing for palette '$file'."
         }
     }
-    $colors = @{
-
-    }
+    $colors = @{}
     foreach ($key in $palette.Colors.Keys) {
         $value = [string]$palette.Colors[$key]
         if ($palette.Kind -eq 'Rgb') {
@@ -60,9 +58,7 @@ function Read-UnixPSTheme {
         throw "UnixPS: semantic bindings missing for '$selected'."
     }
     $bindings = $roleTables[$selected]
-    $styles = @{
-
-    }
+    $styles = @{}
     foreach ($role in @('Primary', 'Success', 'Numeric', 'Warning', 'Error', 'Reference', 'Secondary', 'Neutral')) {
         if (-not $bindings.ContainsKey($role) -or -not $colors.ContainsKey($bindings[$role])) {
             throw "UnixPS: theme '$selected' role '$role' must reference a defined palette color."

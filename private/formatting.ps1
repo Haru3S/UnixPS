@@ -47,11 +47,7 @@ function Format-UnixPSTreeName($Name, [bool]$Last) {
     "$prefix$Name"
 }
 function Write-UnixPSData {
-    param([object[]]$Rows, [string[]]$Columns, [hashtable]$Options, [string[]]$Numeric = @(), [switch]$KeyValue, [hashtable]$Labels = @{
-
-    }, [hashtable]$Roles = @{
-
-    })
+    param([object[]]$Rows, [string[]]$Columns, [hashtable]$Options, [string[]]$Numeric = @(), [switch]$KeyValue, [hashtable]$Labels = @{}, [hashtable]$Roles = @{})
     if ($Options.ContainsKey('json')) {
         ConvertTo-Json -InputObject @($Rows) -Depth 12
         return
@@ -106,9 +102,7 @@ function Write-UnixPSData {
         }
         return
     }
-    $widths = @{
-
-    }
+    $widths = @{}
     foreach ($col in $Columns) {
         $label = if ($Labels.ContainsKey($col)) {
             $Labels[$col]
@@ -131,9 +125,7 @@ function Write-UnixPSData {
         $widths[$largest]--
     }
     foreach ($row in @($null) + $Rows) {
-        $values = @{
-
-        }
+        $values = @{}
         $height = 1
         foreach ($col in $Columns) {
             $label = if ($Labels.ContainsKey($col)) {

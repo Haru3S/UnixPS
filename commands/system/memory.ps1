@@ -65,9 +65,7 @@ function free {
             $divisor = 1GB
         }
         $rows = @(foreach ($r in $raw) {
-            $values = @{
-
-            }
+            $values = @{}
             foreach ($key in @('Total', 'Used', 'Available')) {
                 $values[$key] = if ($p.Options['human']) {
                     ConvertTo-UnixPSBytes $r.$key

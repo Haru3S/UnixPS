@@ -188,9 +188,7 @@ InModuleScope UnixPS {
             $caught | Should Be $true
             $caught = $false
             try {
-                Read-UnixPSArguments @('--bad') @{
-
-                } | Out-Null
+                Read-UnixPSArguments @('--bad') @{} | Out-Null
             } catch {
                 $caught = $true
             }
@@ -390,17 +388,13 @@ InModuleScope UnixPS {
             (Format-UnixPSStyle 'hello' Primary @{
                 color = 'always'
             }).Contains([string][char]27) | Should Be $true
-            (Format-UnixPSStyle 'hello' Primary @{
-
-            }) | Should Be 'hello'
+            (Format-UnixPSStyle 'hello' Primary @{}) | Should Be 'hello'
         }
         It 'respects NO_COLOR in auto and permits an explicit always override' {
             $saved = [Environment]::GetEnvironmentVariable('NO_COLOR')
             try {
                 [Environment]::SetEnvironmentVariable('NO_COLOR', '1', 'Process')
-                Test-UnixPSColor @{
-
-                } | Should Be $false
+                Test-UnixPSColor @{} | Should Be $false
                 Test-UnixPSColor @{
                     color = 'always'
                 } | Should Be $true
@@ -416,9 +410,7 @@ InModuleScope UnixPS {
                     $true
                 }
                 Invoke-UnixPSCommand 'fixture' {
-                    Test-UnixPSColor @{
-
-                    }
+                    Test-UnixPSColor @{}
                 } | Should Be $true
                 Invoke-UnixPSCommand 'fixture' {
                     Test-UnixPSColor @{
@@ -429,9 +421,7 @@ InModuleScope UnixPS {
                     $false
                 }
                 Invoke-UnixPSCommand 'fixture' {
-                    Test-UnixPSColor @{
-
-                    }
+                    Test-UnixPSColor @{}
                 } | Should Be $false
                 Invoke-UnixPSCommand 'fixture' {
                     Test-UnixPSColor @{
@@ -483,9 +473,7 @@ InModuleScope UnixPS {
             $output = @(Write-UnixPSData @([pscustomobject]@{
                 Name = 'averylongdevicename'
                 Size = 12
-            }) @('Name', 'Size') @{
-
-            } @('Size'))
+            }) @('Name', 'Size') @{} @('Size'))
             ($output -join '') | Should Not Match '~'
             @($output | Where-Object Length -gt 20).Count | Should Be 0
             $output.Count | Should BeGreaterThan 2
@@ -503,9 +491,7 @@ InModuleScope UnixPS {
                 Name = 'device'
                 Size = 123
                 Type = 'disk'
-            }) @('Name', 'Size', 'Type') @{
-
-            })
+            }) @('Name', 'Size', 'Type') @{})
             $output[0] | Should Be 'Name: device'
             @($output | Where-Object Length -gt 20).Count | Should Be 0
         }
@@ -619,9 +605,7 @@ InModuleScope UnixPS {
                 @()
             }
             Mock Get-UnixPSDeviceProperties {
-                @{
-
-                }
+                @{}
             }
             Mock Get-Disk {
                 [pscustomobject]@{
@@ -860,9 +844,7 @@ InModuleScope UnixPS {
                 }
             }
             Mock Get-UnixPSDeviceProperties {
-                @{
-
-                }
+                @{}
             }
             Mock Get-PnpDevice {
                 @([pscustomobject]@{

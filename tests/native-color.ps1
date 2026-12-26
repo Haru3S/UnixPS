@@ -8,9 +8,7 @@ function Assert-ColorNative($Condition, $Message) {
     }
     "PASS: $Message"
 }
-function Invoke-ColorNativeProcess($File, $Arguments, [byte[]]$InputBytes = @(), [hashtable]$Environment = @{
-
-}) {
+function Invoke-ColorNativeProcess($File, $Arguments, [byte[]]$InputBytes = @(), [hashtable]$Environment = @{}) {
     $start = [Diagnostics.ProcessStartInfo]::new()
     $start.FileName = $File
     $start.Arguments = $Arguments
