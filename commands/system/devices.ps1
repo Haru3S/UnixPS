@@ -43,6 +43,9 @@ function Get-UnixPSDevices($Bus, $Tokens) {
         $hardwareId=if ($vendor -and $product) { "${vendor}:$product" } else { '' }
         [pscustomobject]@{ Id=$hardwareId; VendorId=$vendor; ProductId=if ($Bus -eq 'USB') { $product } else { $null }; DeviceId=if ($Bus -eq 'PCI') { $product } else { $null }; Address=$address; BusNumber=$busNumber; DeviceNumber=$deviceNumber; FunctionNumber=$functionNumber; Segment=$null; LocationInfo=$values['DEVPKEY_Device_LocationInfo']; Name=$device.FriendlyName; InstanceId=$id; ParentId=$parent; IsInterface=$interface; Class=$device.Class; Status=$device.Status }
     })
+    if ($Bus -eq 'PCI') {
+        $rows=@($rows | Sort-Object @{Expression={ $null -eq $_.BusNumber }},BusNumber,DeviceNumber,FunctionNumber,InstanceId)
+    }
     if ($p.Options['json']) { Write-UnixPSData $rows @() $p.Options; return }
     $verbose=$p.Options['verbose'] -or $script:Config.Appearance.Verbose
     if ($Bus -eq 'USB' -and -not $p.Options['all'] -and -not $verbose) {

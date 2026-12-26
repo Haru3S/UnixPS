@@ -286,6 +286,26 @@ InModuleScope UnixPS {
             $rows=lspci --json | ConvertFrom-Json
             $rows[0].Address | Should BeNullOrEmpty
         }
+        It 'sorts PCI by numeric BDF with unknown addresses last and stable IDs for ties' {
+            Mock Get-PnpDevice {
+                @('a','b','c','d','e','f','g' | ForEach-Object { [pscustomobject]@{InstanceId="PCI\VEN_1234&DEV_ABCD\$_";FriendlyName=$_;Class='System';Status='OK'} })
+            }
+            Mock Get-UnixPSDeviceProperties {
+                @{
+                    'PCI\VEN_1234&DEV_ABCD\a'=@{'DEVPKEY_Device_BusNumber'=16;'DEVPKEY_Device_Address'=0}
+                    'PCI\VEN_1234&DEV_ABCD\b'=@{'DEVPKEY_Device_BusNumber'=2;'DEVPKEY_Device_Address'=131075}
+                    'PCI\VEN_1234&DEV_ABCD\c'=@{'DEVPKEY_Device_BusNumber'=2;'DEVPKEY_Device_Address'=131073}
+                    'PCI\VEN_1234&DEV_ABCD\d'=@{'DEVPKEY_Device_BusNumber'=2;'DEVPKEY_Device_Address'=65536}
+                    'PCI\VEN_1234&DEV_ABCD\f'=@{'DEVPKEY_Device_BusNumber'=2;'DEVPKEY_Device_Address'=131073}
+                    'PCI\VEN_1234&DEV_ABCD\g'=@{'DEVPKEY_Device_BusNumber'=2;'DEVPKEY_Device_Address'=-1}
+                }
+            }
+            $rows=lspci --json | ConvertFrom-Json
+            ($rows.Name -join ',') | Should Be 'd,c,f,b,a,e,g'
+            $rows[-1].Address | Should BeNullOrEmpty
+            $text=lspci --plain | Out-String
+            ($text.IndexOf('02:01.0') -lt $text.IndexOf('10:00.0')) | Should Be $true
+        }
     }
 
     Describe 'Process criteria fixtures' {
