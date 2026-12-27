@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="UnixPS.psd1">
-    <img alt="Version 1.0.0" src="https://img.shields.io/badge/Version-1.0.0-a6da95?style=for-the-badge&amp;labelColor=363a4f">
+    <img alt="Version 1.1.0" src="https://img.shields.io/badge/Version-1.1.0-a6da95?style=for-the-badge&amp;labelColor=363a4f">
   </a>
   <a href="#requirements">
     <img alt="PowerShell 5.1 or newer" src="https://img.shields.io/badge/PowerShell-5.1%2B-b7bdf8?style=for-the-badge&amp;labelColor=363a4f">
@@ -186,7 +186,7 @@ The [documentation home](.github/wiki/Home.md) links the complete portable Markd
 - [Configuration](.github/wiki/Configuration.md), [Appearance](.github/wiki/Appearance.md), and [Coreutils Integration](.github/wiki/Coreutils.md).
 - [Compatibility](.github/wiki/Compatibility.md), [Troubleshooting](.github/wiki/Troubleshooting.md), and [Developer Guide](.github/wiki/Developer-Guide.md).
 
-The sources are ready to read locally; remote Wiki publication and centralized Phoxel Wiki integration are separate from this foundation.
+The Markdown sources remain available locally. [Wiki synchronization](docs/dev/wiki-synchronization.md) publishes them one-way through GitHub Actions after relevant changes reach main, with a manual retry option. Centralized Phoxel Wiki integration remains separate.
 
 ## 🖼️ Screenshots
 

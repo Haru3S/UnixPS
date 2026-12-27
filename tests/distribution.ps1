@@ -19,6 +19,7 @@ try {
     $payload = Join-Path $extracted 'UnixPS'
     $manager = Join-Path $payload 'packaging/manage-package.ps1'
     Assert-Distribution (-not (Test-Path "$payload/tests") -and -not (Test-Path "$payload/build") -and -not (Test-Path "$payload/AGENTS.md") -and -not (Test-Path "$payload/docs/agents")) 'runtime payload excludes development infrastructure'
+    Assert-Distribution (-not (Test-Path "$payload/.github/workflows")) 'runtime payload excludes Wiki publishing infrastructure'
     Assert-Distribution ((Test-Path "$payload/LICENSE.md") -and (Test-Path "$payload/licenses/CC-BY-4.0.md") -and (Test-Path "$payload/native/coreutils-color.cs")) 'runtime includes complete licensing and native build source'
     Assert-Distribution ((Test-Path "$payload/native/graphics.cs") -and (Test-Path "$payload/private/sysinfo.ps1") -and (Test-Path "$payload/commands/system/sysinfo.ps1")) 'runtime includes lazy hardware reporting and DXGI build source'
     $installed = Join-Path $fixture ('installed '+[char]0x03bb)
@@ -67,7 +68,7 @@ Remove-Module UnixPS
     $next = Join-Path $upgrade 'UnixPS'
     $manifestPath = Join-Path $next 'UnixPS.psd1'
     $current = Import-PowerShellDataFile $manifestPath
-    $testVersion = '1.0.1' # Isolated upgrade fixture only; project stays 1.0.0.
+    $testVersion = '1.1.1' # Isolated upgrade fixture only; project stays 1.1.0.
     [IO.File]::WriteAllText($manifestPath, ([IO.File]::ReadAllText($manifestPath).Replace("ModuleVersion = '$($current.ModuleVersion)'", "ModuleVersion = '$testVersion'")))
     [IO.File]::WriteAllText((Join-Path $next 'version.txt'), $testVersion+"`n")
     $inventoryPath = Join-Path $next 'package.json'

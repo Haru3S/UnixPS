@@ -7,7 +7,7 @@ UnixPS is a PowerShell script module authored by Phoxy Fox. It implements missin
 
 The manifest runs `private/session.ps1` in the caller's session before loading `UnixPS.psm1`. A temporary script-block bridge lets the module create and restore caller-owned aliases without PowerShell removing the restored aliases as part of module cleanup. The root module consumes and removes the temporary global variable immediately. It loads configuration/helpers/commands and exports only the twelve documented functions. Command files are enumerated directly through .NET and registered in deterministic order. Private startup phase timings remain in the module; they are not exported commands. No new external runtime dependency is installed or bundled.
 
-The module version is authoritative; `version.txt` mirrors it in MAJOR.MINOR.PATCH form and the integration test checks synchronization. Current foundation version is 1.0.0.
+The module version is authoritative; `version.txt` mirrors it in MAJOR.MINOR.PATCH form and the integration test checks synchronization. Current module version is 1.1.0; the command foundation remains unchanged.
 
 All original code, documentation code examples, and AGENTS.md use GPL-3.0-or-later; original documentation prose uses CC-BY-4.0. Incorporated palettes/icons retain MIT notices. The manifest exposes the official GPL LicenseUri and scoped SPDX metadata. The local source archive builder in build/package.ps1 includes source, both official legal texts, scope and third-party notices, and retained upstream licenses while excluding generated binaries and independently installed dependencies. See [licensing and future WinGet packaging](licensing.md).
 

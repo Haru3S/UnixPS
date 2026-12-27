@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Wiki Synchronization
+
+on:
+    push:
+        branches: [main]
+        paths:
+            - '.github/wiki/**'
+            - '.github/workflows/wiki.yml'
+            - 'build/sync-wiki.ps1'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: wiki-synchronization
+    cancel-in-progress: false
+
+jobs:
+    synchronize:
+        if: github.repository == 'Haru3S/UnixPS' && github.ref == 'refs/heads/main'
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        steps:
+            - name: Check out current authoritative main
+              uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+              with:
+                  ref: main
+                  persist-credentials: false
+            - name: Validate Wiki source
+              shell: pwsh
+              run: ./build/sync-wiki.ps1 -SourceDirectory .github/wiki -ValidateOnly
+            - name: Synchronize Wiki
+              shell: bash
+              env:
+                  WIKI_TOKEN: ${{ secrets.WIKI_TOKEN }}
+              run: |
+                  set -euo pipefail
+                  if [[ -z "${WIKI_TOKEN:-}" ]]; then
+                      echo 'WIKI_TOKEN is required.' >&2
+                      exit 1
+                  fi
+                  # Ignore ambient credential stores and tracing. The helper file
+                  # contains only variable references; the secret stays in memory.
+                  unset GIT_TRACE GIT_TRACE_CURL GIT_CURL_VERBOSE GIT_TRACE_PACKET
+                  export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+                  export GIT_TERMINAL_PROMPT=0
+                  GIT_ASKPASS=$(mktemp "$RUNNER_TEMP/wiki-askpass.XXXXXX")
+                  export GIT_ASKPASS
+                  trap 'rm -f -- "$GIT_ASKPASS"' EXIT
+                  cat > "$GIT_ASKPASS" <<'ASKPASS'
+                  #!/bin/sh
+                  case "$1" in
+                      *Username*) printf '%s\n' 'x-access-token' ;;
+                      *Password*) printf '%s\n' "$WIKI_TOKEN" ;;
+                      *) exit 1 ;;
+                  esac
+                  ASKPASS
+                  chmod 700 "$GIT_ASKPASS"
+                  wiki=$(mktemp -d "$RUNNER_TEMP/unixps-wiki.XXXXXX")
+                  source_commit=$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)
+                  git -c credential.helper= clone -- https://github.com/Haru3S/UnixPS.wiki.git "$wiki"
+                  before=$(git -C "$wiki" rev-parse HEAD)
+                  pwsh -NoProfile -NonInteractive -File "$GITHUB_WORKSPACE/build/sync-wiki.ps1" \
+                      -SourceDirectory "$GITHUB_WORKSPACE/.github/wiki" \
+                      -DestinationDirectory "$wiki" -SourceCommit "$source_commit"
+                  after=$(git -C "$wiki" rev-parse HEAD)
+                  if [[ "$before" != "$after" ]]; then
+                      git -c credential.helper= -C "$wiki" push origin HEAD
+                  fi

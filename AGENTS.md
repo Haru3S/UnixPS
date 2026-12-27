@@ -18,7 +18,7 @@ UnixPS is a Windows-native Unix command compatibility layer for PowerShell that 
 
 | Path | Purpose |
 | --- | --- |
-| `.github/wiki/` | User-facing technical documentation reserved for future publication. |
+| `.github/wiki/` | Authoritative user-facing documentation mirrored to GitHub Wiki. |
 | `docs/dev/` | Developer documentation, architecture, and implementation details. |
 | `docs/agents/` | Persistent agent context and development continuity. |
 | `docs/reports/` | Agent-generated research, implementation, and validation reports. Organize reports as appropriate. |
@@ -38,9 +38,9 @@ Follow the owner's established documentation style from repositories under [Haru
 Use the owner's Source-Footsteps README as the presentation template: centered project branding, an `h3` title and `h6` subtitle, a centered badge row, a concise introduction, emoji-prefixed sections such as Installing, How to Use, and Credits, and GitHub note/tip callouts where useful. Include logos, artwork, screenshots, and repository/release/license badges only when applicable assets and destinations exist. Store README artwork in `.github/assets/` with upstream provenance and applicable third-party licenses. Adapt branding and content to UnixPS; do not copy another project's identity, personal details, or unrelated instructions.
 
 - `README.md` provides the project overview and essential usage information.
-- `.github/wiki/` contains clear and accessible user-facing technical documentation. Publication remains inactive.
-- Maintain the complete portable Markdown Wiki source as part of the 1.0.0 foundation. Remote Wiki publication and Phoxel Wiki integration remain separate tasks.
-- Wiki links must target published page routes without `.md` extensions, using standard Markdown with full `https://github.com/Haru3S/UnixPS/wiki/Page-Name` URLs. The Wiki is a separate Git repository: references to code, licenses and asset documentation must use explicit main-repository URLs, and embedded repository images must use raw image URLs. Repository README links to `.github/wiki/*.md` remain source-file links while Wiki publication is inactive. Validate Wiki routes against local page names and repository URLs against their local targets; a local file-existence check alone does not validate Wiki navigation.
+- `.github/wiki/` contains the authoritative portable Markdown Wiki source. Wiki Synchronization publishes it one-way on relevant main pushes or manual main dispatches; direct Wiki edits are replaced. Phoxel integration remains separate.
+- Maintain `.github/workflows/wiki.yml` and `build/sync-wiki.ps1` together. Preserve source/deletion guards, serialized publication, ephemeral WIKI_TOKEN authentication, credential-free URLs, no-op detection and ordinary fast-forward pushes. Test only isolated repositories locally; hosted authentication/publication requires separate verification. Never inspect or print the secret.
+- Wiki links must target published page routes without `.md` extensions, using standard Markdown with full `https://github.com/Haru3S/UnixPS/wiki/Page-Name` URLs. The Wiki is a separate Git repository: references to code, licenses and asset documentation must use explicit main-repository URLs, and embedded repository images must use raw image URLs. Repository README links to `.github/wiki/*.md` remain source-file links for local reading. Validate Wiki routes against local page names and repository URLs against their local targets; a local file-existence check alone does not validate Wiki navigation.
 - `docs/dev/` contains technical documentation intended for developers.
 - `docs/agents/context.md` maintains the current project state, established decisions, known limitations, and outstanding work.
 - `docs/reports/` contains detailed agent-generated reports.

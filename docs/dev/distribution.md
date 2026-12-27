@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 AND GPL-3.0-or-later -->
 # Runtime distribution and package lifecycle
 
-UnixPS 1.0.0 separates a runtime payload from the repository-based development workflow. The runtime ZIP and package manager support local installation; a production installer and WinGet manifest are not yet implemented.
+UnixPS 1.1.0 separates a runtime payload from the repository-based development workflow. The runtime ZIP and package manager support local installation; a production installer and WinGet manifest are not yet implemented.
 
 ## Archive contents and reproducibility
 
@@ -12,6 +12,8 @@ UnixPS 1.0.0 separates a runtime payload from the repository-based development w
 ```
 
 Source archives include source, tests, development documentation, AGENTS.md, packaging/build scripts, licenses and assets. Runtime archives omit tests, the archive builder, development context/instructions and repository settings. They include runtime PowerShell source, native launcher/watch/DXGI source, semantic themes, user/technical reference documents, installation/activation tools, both official legal texts, scope and third-party notices, and all incorporated MIT notices. The runtime README is adapted to the extracted payload; development reports, Git metadata, fixture state, external dependencies and generated executables are excluded from both kinds.
+
+Source archives also include `.github/workflows/wiki.yml` and `build/sync-wiki.ps1` for reproducible maintenance of the publishing infrastructure. Runtime archives omit workflows and build helpers. The [Wiki synchronization guide](wiki-synchronization.md) describes authentication and validation; archives never contain publishing credentials.
 
 Files are ordered consistently and ZIP timestamps are fixed to 2000-01-01. The same inputs produce byte-identical archives on each tested host. Deflate implementations may differ across .NET versions; cross-host byte identity is not promised. Runtime package.json records version, relative paths and SHA-256 hashes. This detects accidental changes and supports immutable-version verification; it is not a signature or proof of publisher authenticity. Future distribution must establish a trusted artifact URL/hash and signing policy separately.
 

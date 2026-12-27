@@ -54,7 +54,7 @@ try {
         foreach ($relative in @('LICENSE.md', 'licenses/CC-BY-4.0.md', 'licenses/README.md', 'licenses/THIRD-PARTY-NOTICES.md',
         'themes/licenses/catppuccin-mocha.txt', 'themes/licenses/dracula.txt', 'themes/licenses/nord.txt',
         '.github/assets/LICENSE-tabler-icons.txt', '.github/assets/terminal-2.svg', '.github/assets/terminal-2-dark.svg',
-        'native/coreutils-color.cs', 'build/package.ps1', 'install.ps1', 'uninstall.ps1', 'tests/licensing.ps1')) {
+        'native/coreutils-color.cs', 'build/package.ps1', 'build/sync-wiki.ps1', '.github/workflows/wiki.yml', 'install.ps1', 'uninstall.ps1', 'tests/licensing.ps1')) {
             Assert-License ($names -contains "UnixPS/$relative") "source archive includes $relative"
         }
         Assert-License (@($names | Where-Object {

@@ -29,7 +29,7 @@ foreach ($relative in $rootFiles) {
 }
 $directories = @('commands', 'private', 'native', 'themes', 'licenses', 'packaging', 'docs/dev', '.github/assets', '.github/wiki')
 if ($Kind -eq 'Source') {
-    $directories += @('build', 'docs/agents', 'tests')
+    $directories += @('build', 'docs/agents', 'tests', '.github/workflows')
 }
 foreach ($relative in $directories) {
     $directory = Join-Path $root $relative
@@ -44,7 +44,8 @@ foreach ($relative in $directories) {
         $isScreenshotAsset = $relativeFile.StartsWith('.github/assets/screenshots/', [StringComparison]::OrdinalIgnoreCase)
         # Only the curated screenshot directory admits raster images. Its raw
         # capture logs/transcripts stay out of both distributable payloads.
-        $extensions = if ($isScreenshotAsset) { @('.md', '.png', '.jpg', '.jpeg', '.webp') }
+        $extensions = if ($relative -eq '.github/workflows') { @('.yml', '.yaml') }
+        elseif ($isScreenshotAsset) { @('.md', '.png', '.jpg', '.jpeg', '.webp') }
         else { @('.ps1', '.psm1', '.psd1', '.cs', '.md', '.txt', '.svg') }
         if ($file.Extension -in $extensions) {
             $null = $paths.Add($file.FullName)
