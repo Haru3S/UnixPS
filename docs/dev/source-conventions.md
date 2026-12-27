@@ -1,0 +1,14 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+# Source conventions and maintenance
+
+First-party PowerShell and C# use UTF-8, LF, four-space indentation and a final newline, following .editorconfig/.gitattributes. Separate logical statements and expand control flow when it improves reading. Preserve literal strings, arguments, public command syntax and host compatibility during formatting. Use readable parameter lists and explicit ownership/disposal; group native structure fields where that helps explain ABI layout.
+
+Public commands deliberately use args and the shared case-sensitive Unix-style parser instead of PowerShell's named-parameter binder. Do not replace native executable aliases with PowerShell functions: that changes argument handling, command type and byte-stream behavior. Keep Windows PowerShell 5.1 syntax/runtime compatibility. No formatter or analysis package is required at runtime.
+
+Comments explain reasons and non-obvious behavior: the caller-session alias bridge, AllScope type exception, output-consumption detection, native-width fields, suspended/job-owned process creation, inherited-handle restrictions, source-keyed compilation, exact storage associations, privacy projections and byte-preserving profile changes. Avoid narrating obvious statements or adding speculative TODOs. Public documentation, help, errors, changelogs and commit messages use professional language. Source commentary policy is recorded in AGENTS.md.
+
+Readability-only changes should be separate from functional corrections. Compare parser tokens/AST shape where practical and run the established tests on both supported hosts; token comparison alone does not prove runtime equivalence. Do not format upstream legal texts or imported palette values as if they were original source. Preserve SPDX identifiers, copyrights and notices. Embedded test program strings must retain their bytes unless intentionally changed and revalidated.
+
+Review provider transformations through deterministic fixtures and live read-only comparisons. Unknown optional data should serialize as null, not an empty object. Required provider failures remain errors; optional volume data must not discard valid disk/partition records. Do not infer missing hardware properties from model names or conflate shared GPU limits with dedicated memory. Keep hardware queries and native watch/graphics compilation deferred until use.
+
+Installer state must establish ownership through a recognized version, matching entry point and nonempty recorded block. Do not guess edited or unrecognized profile blocks. Package hashes establish integrity, not publisher authenticity; validation, source/legal inclusion and isolated lifecycle fixtures remain mandatory. Dispose owned streams/handles in failure paths and avoid broad process termination or unverified recursive targets.

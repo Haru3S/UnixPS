@@ -16,3 +16,7 @@ License: **MIT**. The complete [upstream license](https://github.com/tabler/tabl
 The README uses a `picture` element to select the dark-background variant when the reader prefers a dark color scheme, with the original icon as its light-background fallback. Both assets are local; no icon service is required.
 
 The divider SVG contains no embedded licensing notice, and the upstream license API returned no repository license for its pinned revision. Its original terms are retained; no MIT, GPL, or CC-BY license is assigned to it here. See the [third-party notices](../../licenses/THIRD-PARTY-NOTICES.md).
+
+The 1.0.0 review rechecked both the pinned and current repository license endpoints; both returned HTTP 404 while the pinned source tree remained accessible. This does not establish a license grant. No authorship or redistribution permission is inferred from that absence.
+
+The [screenshot inventory and capture guide](screenshots/README.md) reserves genuine terminal captures with privacy/provenance review. No graphical screenshots are currently included. Existing SVG bytes and upstream notices remain unchanged.

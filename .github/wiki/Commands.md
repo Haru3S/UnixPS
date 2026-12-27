@@ -7,6 +7,27 @@ All commands provide `--help`. Unknown options and extra operands are errors. In
 
 UnixPS-owned commands accept `--colour` as an alias wherever `--color` is supported. Both `--colour=WHEN` and `--colour WHEN` normalize to the canonical `color` option, with identical validation and output. Mixed spellings use the ordinary last-option precedence. Help, examples, and configuration keep `color` canonical. This alias does not add color support to export/unset/watch or change native executable arguments; native spellings follow the utility's upstream interface.
 
+## Syntax and examples
+
+Brackets in syntax descriptions below mean optional arguments; do not type the brackets. Commands use PowerShell tokenization, not a Unix shell. Replace example paths/patterns as needed.
+
+| Command syntax | Copyable example |
+| --- | --- |
+| which [-a] COMMAND ... | `which -a powershell.exe` |
+| UnixPS\type [-a] [-t or -p] NAME ... | `UnixPS\type -a ls` |
+| export [NAME=VALUE ...] or export -p | `export 'EDITOR=notepad'` |
+| unset [-v] NAME ... | `unset EDITOR` |
+| free [unit] [information options] | `free -h --verbose` |
+| lscpu [information options] | `lscpu --json` |
+| lsblk [options] | `lsblk -o 'NAME,SIZE,FSTYPE,MOUNTPOINTS'` |
+| lsusb [options] | `lsusb --all` |
+| lspci [options] | `lspci --plain` |
+| sysinfo [options] | `sysinfo --full --partitions --copy` |
+| pgrep [options] PATTERN | `pgrep -il 'powershell|pwsh'` |
+| watch [-n SECONDS] [--count N] [--] COMMAND [ARG ...] | `watch -n 1 --count 3 { Get-Date -Format T }` |
+
+All commands also support --help. Presentation flags apply only where described; export/unset/watch do not accept the shared information options. The sections below define the exact subset rather than implying full upstream equivalence.
+
 ## Shell
 
 | Command | Supported Options | Operands |
@@ -36,6 +57,28 @@ UnixPS-owned commands accept `--colour` as an alias wherever `--color` is suppor
 | `sysinfo` | `--full` (`--verbose` alias), `--partitions`, `--no-partitions`, `--copy`; information options | CIM CPU/RAM/board, DXGI GPU memory, physical Storage inventory. |
 
 `sysinfo` reports only CPU, GPU, RAM, motherboard where available, and physical storage. Default storage groups matching capacity/media records. `--full` adds hardware details without enabling partitions. Partition flags are independent, hidden by default, and use last-flag precedence. `--copy` copies the selected report without ANSI while retaining console output; `--json --copy` copies JSON. Unknown fields remain null or explicitly unavailable. Memory uses GiB and transfer rates use MT/s; physical disk capacity uses decimal GB/TB. Shared GPU memory is a limit, not dedicated VRAM. Partition mapping requires a unique exact provider identity/size association; unavailable mappings are not guessed. Review custom mount paths before sharing. See [hardware reporting](../../docs/dev/sysinfo.md).
+
+```powershell
+sysinfo
+sysinfo --full
+sysinfo --partitions
+sysinfo --full --partitions --no-partitions
+sysinfo --copy
+sysinfo --full --json
+sysinfo --full --json --copy
+sysinfo --plain --color=always
+sysinfo --colour=never
+```
+
+Default output is a concise hardware summary; full adds per-socket specifications, driver-reported GPU memory fields, installed/usable RAM and module details, board and physical disk models/buses. JSON is one object with CPU/GPU/Motherboard/Storage arrays and RAM metadata. Empty arrays and nulls represent absent/unknown data. No serials, hardware UUIDs, product keys, account, hostname or network fields are included by this report. Optional mount-folder names and firmware strings still require review. Clipboard failure returns status 2; clipboard availability is session-dependent. Copy is opt-in and never includes ANSI. --plain/--json suppress styling even with always.
+
+```powershell
+free -b --json
+lscpu --verbose
+lsblk -f --plain
+lsusb -v
+lspci --json
+```
 
 System commands do not accept device selectors or positional operands in this version.
 

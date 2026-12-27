@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Command coverage and precedence
 
-The 0.5.0 audit on the development Windows installation found **79 Microsoft Coreutils executables**, **12 UnixPS exports**, and **zero name overlaps** between those two inventories. The executable count includes `coreutils-manager`, an installation-management tool rather than a conventional Unix utility. Installed coreutils file metadata reports version **2026.9.3**; executable version probes report ls (uutils coreutils) 0.11.0, find/xargs 0.10.0, and grep 0.2.0. This is an observed installation, not a minimum version or promise that every installation supplies the same commands.
+The 0.5.0 audit, revalidated for the 1.0.0 foundation on both supported hosts, found **79 Microsoft Coreutils executables**, **12 UnixPS exports**, and **zero name overlaps** between those two inventories. The executable count includes `coreutils-manager`, an installation-management tool rather than a conventional Unix utility. Installed coreutils file metadata reports version **2026.9.3**; executable version probes report ls (uutils coreutils) 0.11.0, find/xargs 0.10.0, and grep 0.2.0. This is an observed installation, not a minimum version or promise that every installation supplies the same commands.
 
 ## Installed executable inventory
 

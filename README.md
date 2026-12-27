@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="UnixPS.psd1">
-    <img alt="Version 0.5.0" src="https://img.shields.io/badge/Version-0.5.0-a6da95?style=for-the-badge&amp;labelColor=363a4f">
+    <img alt="Version 1.0.0" src="https://img.shields.io/badge/Version-1.0.0-a6da95?style=for-the-badge&amp;labelColor=363a4f">
   </a>
   <a href="#requirements">
     <img alt="PowerShell 5.1 or newer" src="https://img.shields.io/badge/PowerShell-5.1%2B-b7bdf8?style=for-the-badge&amp;labelColor=363a4f">
@@ -31,13 +31,15 @@
 
 **UnixPS** is a Windows-native Unix command compatibility layer for PowerShell by **Phoxy Fox**. It supplements Microsoft Coreutils with missing utilities, Windows system information, and shared terminal formatting.
 
-UnixPS provides command discovery, process environment variables, memory and hardware information, process matching, and periodic command output. Information commands support plain text and JSON, with automatic terminal colors and upstream Catppuccin Mocha, Dracula, and Nord palettes.
+UnixPS provides twelve complementary commands for discovery, process environment variables, hardware reports, process matching, and periodic output. Information commands support plain text and JSON, automatic terminal colors, and upstream Catppuccin Mocha, Dracula, and Nord palettes. Default inherits the terminal's ANSI colors. UnixPS is a convenience layer, not a Linux environment or complete POSIX implementation.
+
+The 1.0.0 foundation consolidates these interfaces and their validation. Local source/runtime archives are supported; a production MSI, signed distribution, or published WinGet package is not provided.
 
 ## 📦 Installing
 
 ### Requirements
 
-- Windows and PowerShell 5.1 or newer. Use PowerShell 7.4+ for native byte-stream preservation.
+- Windows; validated on x64 with Windows PowerShell 5.1 and PowerShell 7.7.1. Use PowerShell 7.4+ for native byte-stream preservation. Other architectures/environments remain unqualified.
 - Installed Microsoft Coreutils for Unix mode's native file and text commands. UnixPS discovers executables through PATH or installation registration; a multicall command is not required.
 - The installed Windows .NET Framework compiler/runtime and a writable local cache for Unix mode's native color launchers. No compiler or package is downloaded.
 
@@ -64,7 +66,7 @@ The installer appends a marked import block to `$PROFILE.CurrentUserCurrentHost`
 
 ### Runtime Package
 
-The local runtime archive provides versioned per-user installation with configuration stored separately from package files. Install and optional profile activation are separate actions; upgrades preserve configuration and activation bytes. Rollback, recovery, and removal are available through the package manager. See [runtime installation and distribution](docs/dev/distribution.md). No WinGet package or remote release is currently available.
+The local runtime archive provides versioned per-user installation with configuration stored separately from package files. Install and optional profile activation are separate actions; upgrades preserve configuration and activation bytes. Rollback, recovery, and removal are available through the package manager. See [Getting Started](.github/wiki/Getting-Started.md) for both workflows and [distribution details](docs/dev/distribution.md) for recovery limits.
 
 ### Uninstalling
 
@@ -115,7 +117,7 @@ watch -n 2 --count 3 { Get-Date }
 > [!TIP]
 > Every command supports `--help`. Information commands also support `--json`, `--plain`, `--color=auto|always|never`, and `--verbose`. See the [command guide](.github/wiki/Commands.md) for supported arguments and Windows differences.
 
-`sysinfo` hides partitions by default. `--full` adds hardware details; `--partitions` and `--no-partitions` independently control partition visibility, with the last flag taking effect. `--copy` copies the selected text or JSON report without ANSI while still printing it. For example, use `sysinfo --full --json --copy` for structured specifications. GPU dedicated video memory and the shared-memory limit are reported separately. Missing values stay unknown. See [hardware reporting](docs/dev/sysinfo.md) for sources and limitations.
+`sysinfo` hides partitions by default. `--full` adds hardware details; `--partitions` and `--no-partitions` independently control partition visibility. `--copy` copies the selected text or JSON report without ANSI while still printing it. GPU dedicated memory and the shared-memory limit remain separate; missing values stay unknown. Review optional mount paths before sharing. See [command syntax and examples](.github/wiki/Commands.md) for all twelve commands.
 
 ### Command Precedence
 
@@ -164,7 +166,7 @@ Human tables share available width and wrap long values. Set `Appearance.Unicode
 
 In Unix mode, native `ls -lah` and `grep` color terminal output automatically. Explicit native color arguments keep their upstream behavior. Pipes, redirection, `NO_COLOR`, and configured `Never` suppress implicit native colors. Configured `Always` still keeps native defaults terminal-sensitive; use explicit `--color=always` to force color into a pipe.
 
-Native launchers use child-only theme palettes when no existing `LS_COLORS`/`GREP_COLORS` is set. First import builds them into ignored `bin/.generated/`; later imports reuse the cache. Each wrapped call adds one .NET process. Missing build support fails clearly; Native mode and direct executable paths bypass launchers. Coreutils can suppress forced colors for `TERM=dumb`. See [native color interoperability](docs/dev/native-color.md) for details.
+Native launchers use child-only theme palettes unless existing `LS_COLORS`/`GREP_COLORS` is set. First import builds a local cache; each wrapped call adds one .NET process. Native mode/direct paths bypass launchers. See [Coreutils integration](.github/wiki/Coreutils.md) for build requirements, streams and color limits.
 
 ### Known Limitations
 
@@ -173,7 +175,29 @@ Native launchers use child-only theme palettes when no existing `LS_COLORS`/`GRE
 - `pgrep` uses .NET regular expressions, excludes the current host, and cannot match inaccessible command lines.
 - `watch` repaints on terminal resize and supports Q/Ctrl+C cancellation of direct native exe snapshots and their owned descendants. Script blocks keep caller-session semantics; Q/resize polling waits while a script block is blocked, and ordinary host Ctrl+C remains available. Use `-n 0.5` or quoted `'-n0.5'` for decimal intervals. See [watch lifecycle and limits](docs/dev/watch.md).
 - Hardware output uses reported Windows data. Complex storage layouts need broader validation; missing PCI addresses and segments are never inferred. PCI records sort by numeric bus/device/function, with unknown addresses last.
+- Clipboard access depends on the session. `sysinfo` minimizes identifiers, while other inventory commands' JSON/verbose output intentionally retains raw Windows IDs.
 - Unusual dynamic invocation or custom hosts can require `--plain` or explicit color. Default contrast depends on the terminal palette; RGB themes need truecolor support.
+
+## 📖 Documentation
+
+The [documentation home](.github/wiki/Home.md) links the complete portable Markdown guide:
+
+- [Getting Started](.github/wiki/Getting-Started.md) and [Command Reference](.github/wiki/Commands.md).
+- [Configuration](.github/wiki/Configuration.md), [Appearance](.github/wiki/Appearance.md), and [Coreutils Integration](.github/wiki/Coreutils.md).
+- [Compatibility](.github/wiki/Compatibility.md), [Troubleshooting](.github/wiki/Troubleshooting.md), and [Developer Guide](.github/wiki/Developer-Guide.md).
+
+The sources are ready to read locally; remote Wiki publication and centralized Phoxel Wiki integration are separate from this foundation.
+
+## 🖼️ Terminal Examples
+
+```powershell
+sysinfo --full --json
+sysinfo --full --partitions --copy
+free -h --verbose
+watch -n 1 --count 5 { Get-Date -Format T }
+```
+
+Genuine graphical captures are still pending. The [terminal examples](.github/wiki/Terminal-Examples.md) and [capture guide](.github/assets/screenshots/README.md) provide exact commands, planned images, four-theme framing and privacy checks. No generated or reconstructed terminal images are presented.
 
 ## 🛠️ Development
 
@@ -186,7 +210,7 @@ Run the parser checks, Pester suite, and integration checks from the repository:
 
 The extended suite adds native interoperability, module lifecycle, legal/source integrity, package install/upgrade/recovery/removal, watch ownership, and actual ConPTY resize/cancellation checks in isolated child hosts. The suite runs under Windows PowerShell 5.1 and PowerShell 7.7.1. Native host byte pipelines require 7.4+; launcher handle forwarding is tested independently on both hosts. Optional read-only provider comparisons are in `tests/live.ps1`; color/theme terminal checks are in `tests/terminal.ps1`, `tests/native-color-terminal.ps1`, and `tests/theme-terminal.ps1`.
 
-See [architecture and validation](docs/dev/architecture.md) and the [installed command coverage audit](docs/dev/command-coverage.md) for implementation details. The [command guide](.github/wiki/Commands.md) is stored locally for possible future wiki publication.
+See [architecture and validation](docs/dev/architecture.md), [source conventions](docs/dev/source-conventions.md), and the [installed command coverage audit](docs/dev/command-coverage.md) for implementation details.
 
 Create local archives with `.\build\package.ps1 -Kind Source` or `-Kind Runtime`. Both retain required source/legal material and notices; runtime excludes development infrastructure. See [distribution design](docs/dev/distribution.md), [licensing](docs/dev/licensing.md), and [startup benchmark methodology](docs/dev/performance.md).
 

@@ -1,0 +1,54 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 AND GPL-3.0-or-later -->
+# Getting started
+
+Use Windows PowerShell 5.1 or PowerShell 7.7.1 on Windows. Microsoft Coreutils must be independently installed for Unix mode's file/text commands. UnixPS discovers identified Coreutils executables through PATH or installation registration. It does not install dependencies, edit PATH, or configure Oh My Posh. A working Windows .NET Framework C# compiler and writable local launcher cache are required for Unix mode; Native mode bypasses these launchers. Hardware access depends on CIM, Storage and PnpDevice availability and permissions.
+
+## Repository workflow
+
+Keep the checkout in a stable location, for example `$HOME\.unixps`. Import for the current session:
+
+```powershell
+Import-Module "$HOME\.unixps\UnixPS.psd1" -NoClobber -DisableNameChecking
+sysinfo
+ls -lah
+```
+
+The included configuration selects Unix mode. Review [precedence](Coreutils.md) before using familiar PowerShell short names in scripts. For normal PowerShell precedence instead:
+
+```powershell
+Import-Module "$HOME\.unixps\UnixPS.psd1" -Force -NoClobber -DisableNameChecking -ArgumentList Native
+UnixPS\type -a ls
+```
+
+Activate automatically in the invoking host's current-user/current-host profile only when desired:
+
+```powershell
+& "$HOME\.unixps\install.ps1" -WhatIf
+& "$HOME\.unixps\install.ps1"
+```
+
+The installer appends a recorded import block, preserving existing bytes and unrelated profile components. It does not change execution policy. Run separately in each host requiring activation. Keep the adjacent `.unixps.json` record; retain the checkout while profiles refer to it.
+
+To remove that activation:
+
+```powershell
+& "$HOME\.unixps\uninstall.ps1" -WhatIf
+& "$HOME\.unixps\uninstall.ps1"
+Remove-Module UnixPS
+```
+
+Uninstall removes only the exact recorded block. Edited/unrecognized blocks require manual review. User configuration, dependencies and unrelated profile edits remain.
+
+## Runtime archive workflow
+
+Source and runtime ZIPs can be built locally using the [Developer Guide](Developer-Guide.md). After extracting a runtime archive, run its manager from the extracted UnixPS directory:
+
+```powershell
+.\packaging\manage-package.ps1 -Action Install -WhatIf
+.\packaging\manage-package.ps1 -Action Install
+.\packaging\manage-package.ps1 -Action Activate
+```
+
+Install places managed versions under `$env:LOCALAPPDATA\UnixPS` and keeps user configuration separately. Activate is optional and changes only the selected host profile. Installing a new payload preserves configuration/profile bytes. Use `-Action Rollback` to select the retained previous version, `Recover` for a valid saved state after interrupted pointer changes, `Deactivate` to remove activation, and `Uninstall` to remove managed versions while retaining configuration. Use `-WhatIf` first; close sessions using files being removed. `-Root` and `-ProfilePath` allow explicit per-user fixture targets. See [distribution details](../../docs/dev/distribution.md).
+
+No production MSI or WinGet package is currently supplied. A 1.0.0 foundation does not imply a public binary release.

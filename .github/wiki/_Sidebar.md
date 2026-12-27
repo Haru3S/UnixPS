@@ -1,0 +1,12 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+- [Home](Home.md)
+- [Getting Started](Getting-Started.md)
+- [Command Reference](Commands.md)
+- [Microsoft Coreutils Integration](Coreutils.md)
+- [Configuration](Configuration.md)
+- [Appearance and Themes](Appearance.md)
+- [Compatibility](Compatibility.md)
+- [Troubleshooting](Troubleshooting.md)
+- [Developer Guide](Developer-Guide.md)
+- [Licensing](Licensing.md)
+- [Terminal Examples](Terminal-Examples.md)

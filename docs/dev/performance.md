@@ -72,3 +72,27 @@ The hardware-reporting candidate was compared against an isolated exact **639eec
 Unix fresh medians were lower by 117.72/73.14 ms; warm medians changed by -16.90/+22.47 ms. Native medians increased 21.90/35.24 ms fresh and 10.71/24.79 ms warm. No consistent speedup is claimed. Sample ranges overlap: 7.7.1 Native fresh was 548.81–562.52 ms at baseline versus 546.76–991.42 ms at candidate, and warm 251.38–277.32 versus 250.59–713.79 ms. With five samples and substantial outliers this is a single-machine regression screen, not statistical equivalence or a universal latency guarantee. The 5.1 fresh Unix runs were slower than the older 0.4.0 validation session on both baseline and candidate; those cross-session totals are not directly interchangeable or attributable to sysinfo.
 
 Command-registration phase medians increased about 21.58/13.73 ms in 5.1 Native/Unix, and 13.44/2.68 ms in 7.7.1. This is consistent with one additional command entry; it is not evidence of hardware queries. Reporting helpers and DXGI source are deferred until first report use. Imports and help perform no hardware discovery or Add-Type compilation, verified by fixtures and live checks. No large startup regression was observed, while the small Native-mode increases and run-to-run variance remain visible. First report cost includes provider enumeration and in-memory DXGI compilation and is deliberately excluded from import timing. No new persistent cache is introduced.
+
+## 1.0.0 consolidation comparison
+
+Exact baseline **067b390 (0.5.0)** was exported to an isolated source directory and compared sequentially with the candidate under equivalent NoProfile hosts. Five startup samples per mode/variant/host used prewarmed launcher caches, fresh runspaces and same-process reimports. No validation suites ran concurrently. OS caches/background machine activity were not controlled or flushed; host creation and profile components remain excluded. Raw scripts/results are locally retained in docs/reports/1.0.0.
+
+| Host / mode | 0.5.0 fresh ms | 1.0.0 fresh ms | 0.5.0 warm ms | 1.0.0 warm ms |
+| --- | ---: | ---: | ---: | ---: |
+| Windows PowerShell 5.1 / Native | 688.83 | 704.08 | 355.16 | 324.55 |
+| Windows PowerShell 5.1 / Unix | 3389.89 | 3548.28 | 575.04 | 704.10 |
+| PowerShell 7.7.1 / Native | 709.65 | 648.10 | 302.82 | 282.30 |
+| PowerShell 7.7.1 / Unix | 1156.67 | 1017.93 | 599.18 | 515.05 |
+
+Initial 5.1 Unix warm samples ranged 491.69–1264.93 ms at baseline and 471.37–1849.76 ms at candidate; the higher median warranted a focused check. Five further pairs alternated baseline/candidate order in fresh processes, prewarming before each timed reimport. Medians were **556.16 -> 523.98 ms**, ranges 492.50–841.22 and 514.41–554.10. The initial warm increase did not repeat. In the initial fresh-import phases, 5.1 candidate helpers/command registration were lower while native discovery rose about 227 ms; no unverified cause is assigned to that discovery variability. Do not discard the initial higher totals or claim universal equivalence from these small samples.
+
+Separate live sysinfo measurements excluded module import and used three fresh processes per variant/host, timing the first report (including deferred helper/provider/native compilation) and three subsequent reports per process:
+
+| Host | 0.5.0 first / warm ms | 1.0.0 first / warm ms |
+| --- | ---: | ---: |
+| Windows PowerShell 5.1 | 5953.50 / 1528.67 | 5743.66 / 1468.63 |
+| PowerShell 7.7.1 | 5118.31 / 1516.43 | 5716.60 / 1664.58 |
+
+The initial 7.7.1 warm difference warranted five alternating-order pairs in one disposable process, priming each imported source before timing its next report. Medians were **1516.68 -> 1510.81 ms**, ranges 1492.79–1544.51 and 1471.01–1563.85. That warm increase also did not repeat. First-use 7.7.1 was about 598 ms higher in the initial three-process batch; the warm-only follow-up does not erase or remeasure that first-use cost. Native compilation/provider setup and hardware/OS variability remain part of first report use, not import.
+
+No repeatable material startup/warm-report regression was established by these checks; they do not prove a performance guarantee or qualify every hardware/provider state. Hardware discovery remains deferred, native interfaces and the launcher cache remain unchanged, and no speculative optimization/persistent cache was introduced to improve numbers. Formatting comparisons and regression suites supplement, rather than replace, measured behavior.
