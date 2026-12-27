@@ -72,6 +72,8 @@ sysinfo --colour=never
 
 Default output is a concise hardware summary; full adds per-socket specifications, driver-reported GPU memory fields, installed/usable RAM and module details, board and physical disk models/buses. JSON is one object with CPU/GPU/Motherboard/Storage arrays and RAM metadata. Empty arrays and nulls represent absent/unknown data. No serials, hardware UUIDs, product keys, account, hostname or network fields are included by this report. Optional mount-folder names and firmware strings still require review. Clipboard failure returns status 2; clipboard availability is session-dependent. Copy is opt-in and never includes ANSI. --plain/--json suppress styling even with always.
 
+![UnixPS sysinfo displaying the default CPU, GPU, RAM, motherboard and storage summary](https://raw.githubusercontent.com/Haru3S/UnixPS/main/.github/assets/screenshots/sysinfo-summary.png)
+
 ```powershell
 free -b --json
 lscpu --verbose
@@ -93,6 +95,8 @@ System commands do not accept device selectors or positional operands in this ve
 `lsusb` shows vendor:product IDs and device names. MI identifiers mark composite interface nodes. Default text hides an interface only when Windows reports a parent present in the inventory; `--all`, `-v`, and JSON retain every present record. An enumerator record is not a guarantee of a separate physical device. USB bus/device addresses and raw descriptors are not fabricated.
 
 `lspci` shows vendor:device IDs, names, and BDF where valid Windows bus-number/address properties are available. Text and JSON sort numerically by bus, device, and function, with unknown addresses last and instance IDs breaking ties. The address high word supplies device number and low word supplies function. PCI segment remains unknown; no zero domain is assumed. Missing optional properties leave BDF blank. JSON retains numeric components, LocationInfo, InstanceId, class/status, and all identifiers. Extended text retains complete Windows identifiers and wraps them. Required PnP enumeration failure is an error; optional metadata can remain unknown.
+
+![UnixPS lsusb and lspci displaying USB device records and PCI bus addresses](https://raw.githubusercontent.com/Haru3S/UnixPS/main/.github/assets/screenshots/device-tools.png)
 
 ## Processes
 

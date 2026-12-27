@@ -188,16 +188,11 @@ The [documentation home](.github/wiki/Home.md) links the complete portable Markd
 
 The sources are ready to read locally; remote Wiki publication and centralized Phoxel Wiki integration are separate from this foundation.
 
-## 🖼️ Terminal Examples
+## 🖼️ Screenshots
 
-```powershell
-sysinfo --full --json
-sysinfo --full --partitions --copy
-free -h --verbose
-watch -n 1 --count 5 { Get-Date -Format T }
-```
+![UnixPS sysinfo displaying CPU, GPU, RAM, motherboard and physical storage specifications](.github/assets/screenshots/sysinfo-summary.png)
 
-Genuine graphical captures are still pending. The [terminal examples](.github/wiki/Terminal-Examples.md) and [capture guide](.github/assets/screenshots/README.md) provide exact commands, planned images, four-theme framing and privacy checks. No generated or reconstructed terminal images are presented.
+![UnixPS lsusb and lspci displaying USB devices and PCI bus, device and function addresses](.github/assets/screenshots/device-tools.png)
 
 ## 🛠️ Development
 

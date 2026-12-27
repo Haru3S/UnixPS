@@ -19,4 +19,4 @@ The divider SVG contains no embedded licensing notice, and the upstream license 
 
 The 1.0.0 review rechecked both the pinned and current repository license endpoints; both returned HTTP 404 while the pinned source tree remained accessible. This does not establish a license grant. No authorship or redistribution permission is inferred from that absence.
 
-The [screenshot inventory and capture guide](screenshots/README.md) reserves genuine terminal captures with privacy/provenance review. No graphical screenshots are currently included. Existing SVG bytes and upstream notices remain unchanged.
+The [screenshot inventory](screenshots/README.md) documents two supplied terminal captures: the default sysinfo summary and lsusb/lspci inventory. The PNG bytes are unchanged, with verified commands, dimensions, fingerprints and privacy observations recorded separately from unknown capture metadata. Existing SVG bytes and upstream notices remain unchanged.
