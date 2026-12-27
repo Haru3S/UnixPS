@@ -36,7 +36,7 @@ pwsh -NoProfile -File tests/wiki-sync.ps1
 
 Validate workflow edits with `actionlint` and the embedded Bash with `bash -n` when available. Source archives include the workflow and helper; Runtime archives omit both. These are development tools, not runtime dependencies.
 
-Local fixture tests establish mirroring, refusals, no-op detection and history preservation without accessing the live Wiki. They do not establish hosted runner behavior, live token authorization, branch policy compatibility, or remote publication. The first hosted run must verify those separately after the workflow reaches `main`. Confirm the Wiki commit's source identifier and navigation after that run.
+Local fixture tests establish mirroring, refusals, no-op detection and history preservation without accessing the live Wiki. They do not establish hosted runner behavior, live token authorization, branch policy compatibility, or remote publication. After workflow or credential changes, verify hosted synchronization separately and confirm the Wiki commit's source identifier and navigation.
 
 ## Troubleshooting
 

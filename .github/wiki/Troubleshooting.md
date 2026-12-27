@@ -1,6 +1,14 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 AND GPL-3.0-or-later -->
 # Troubleshooting
 
+## Release installation
+
+The remote installer requires a published bootstrap and compatible stable release assets. Before the first release, use the repository/local archive method. Missing releases/assets, malformed metadata, checksum failures, API rate limits and network errors stop installation; there is no snapshot fallback. Retry transient network/rate-limit errors later. For checksum/inventory failures, retain the release identity for investigation and do not disable verification.
+
+Missing Coreutils requires a separate installation decision; WinGet may elevate. Use [Getting Started](https://github.com/Haru3S/UnixPS/wiki/Getting-Started) for manual dependency guidance. `-NonInteractive` refuses missing dependencies instead of prompting.
+
+An installed newer version is not downgraded automatically. Invalid state requires explicit Recover from a valid saved pointer. If activation fails after runtime installation, inspect the profile's existing managed record and retry Activate, or rerun with `-NoActivate`; overall success is not reported. Repository-managed activation must be removed with the original checkout's uninstall script before switching installation roots. See [bootstrap recovery and security](https://github.com/Haru3S/UnixPS/blob/main/docs/dev/bootstrap.md).
+
 ## Import or discovery
 
 Confirm the manifest exists and import with NoClobber/DisableNameChecking. Review the host's existing execution policy if scripts are blocked; UnixPS does not change policy. For configuration errors, fix the named field and reload. Removed theme names require explicit migration, without an automatic rewrite.

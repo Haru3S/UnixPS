@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 AND GPL-3.0-or-later -->
 # UnixPS runtime package
 
-UnixPS by Phoxy Fox supplies Windows-native Unix-compatible commands for PowerShell. This archive is a local distribution candidate, not a published WinGet release. Windows PowerShell 5.1 or PowerShell 7.7.1 is supported; use 7.4+ for native byte pipelines. Microsoft Coreutils is independently installed, not bundled.
+UnixPS by Phoxy Fox supplies Windows-native Unix-compatible commands for PowerShell. This unsigned runtime archive supports per-user versioned installation; it is not a WinGet installer. Windows PowerShell 5.1 or PowerShell 7.7.1 is supported; use 7.4+ for native byte pipelines. Microsoft Coreutils is independently installed, not bundled.
+
+For release downloads, verify this archive against its version's SHA256SUMS.txt before extraction. Checksums detect corruption, not independent publisher authenticity. The Source archive and legal notices accompany the same release. See docs/dev/bootstrap.md for the optional verified-release bootstrap; it is intentionally excluded from Runtime and requires publication of matching official assets.
 
 This document is copied to the runtime archive root. The paths below are relative to that extracted root.
 

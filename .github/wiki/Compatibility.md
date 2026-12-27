@@ -15,6 +15,6 @@ The validated foundation is Windows x64 with Windows PowerShell 5.1 and PowerShe
 | Clipboard | Built-in API depends on interactive session availability. Failure is reported; clipboard use is opt-in. |
 | watch | Direct native executables use owned jobs and Q/Ctrl+C cancellation. Caller-session script blocks/functions/scripts remain synchronous; blocked blocks cannot poll Q/resize. Text capture merges stderr and is not byte transport. |
 | Terminal | ANSI/custom-host detection is conservative. Character-based layout can misalign wide/combining glyphs. Forced host termination can prevent terminal restoration. |
-| Distribution | Local unsigned ZIPs and per-user lifecycle tools; no production MSI, Apps & Features integration, signing, or WinGet release. x86/ARM64 remain unqualified. |
+| Distribution | Unsigned ZIPs and per-user lifecycle tools; verified-release bootstrap is prepared, with hosted release availability pending. No production MSI, Apps & Features integration, signing, or WinGet release. x86/ARM64 remain unqualified. |
 
 Native Windows and Coreutils implementations can differ from GNU/Linux permissions, symlinks, device files and options. Use documented options and full PowerShell cmdlet names when needed. No runtime testing dependency is installed. See [Troubleshooting](https://github.com/Haru3S/UnixPS/wiki/Troubleshooting) and the [Developer Guide](https://github.com/Haru3S/UnixPS/wiki/Developer-Guide) for reproducible validation.

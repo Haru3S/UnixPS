@@ -25,7 +25,7 @@ UnixPS is a Windows-native Unix command compatibility layer for PowerShell that 
 | `commands/` | UnixPS command implementations. |
 | `private/` | Shared internal functionality. |
 | `native/` | Windows-native launcher source. |
-| `build/` | Local reproducible source/runtime archive creation. |
+| `build/` | Reproducible archives, release checksums and Wiki synchronization helpers. |
 | `packaging/` | Per-user versioned package lifecycle and optional activation. |
 | `themes/` | Terminal appearance and semantic color definitions. |
 | `bin/` | Executable dependencies and local generated launchers. |
@@ -40,6 +40,7 @@ Use the owner's Source-Footsteps README as the presentation template: centered p
 - `README.md` provides the project overview and essential usage information.
 - `.github/wiki/` contains the authoritative portable Markdown Wiki source. Wiki Synchronization publishes it one-way on relevant main pushes or manual main dispatches; direct Wiki edits are replaced. Phoxel integration remains separate.
 - Maintain `.github/workflows/wiki.yml` and `build/sync-wiki.ps1` together. Preserve source/deletion guards, serialized publication, ephemeral WIKI_TOKEN authentication, credential-free URLs, no-op detection and ordinary fast-forward pushes. Test only isolated repositories locally; hosted authentication/publication requires separate verification. Never inspect or print the secret.
+- Keep bootstrap.ps1 self-contained for irm/iex. Validate release/archive/inventory before executing downloaded scripts; preserve official HTTPS destinations, dependency consent and lifecycle reuse. Release Packaging is tag-driven and separate from Wiki synchronization. Do not push tags, dispatch publishing or publish releases without explicit authorization. Remote installer availability must not be claimed before bootstrap/assets are published and hosted behavior is qualified.
 - Wiki links must target published page routes without `.md` extensions, using standard Markdown with full `https://github.com/Haru3S/UnixPS/wiki/Page-Name` URLs. The Wiki is a separate Git repository: references to code, licenses and asset documentation must use explicit main-repository URLs, and embedded repository images must use raw image URLs. Repository README links to `.github/wiki/*.md` remain source-file links for local reading. Validate Wiki routes against local page names and repository URLs against their local targets; a local file-existence check alone does not validate Wiki navigation.
 - `docs/dev/` contains technical documentation intended for developers.
 - `docs/agents/context.md` maintains the current project state, established decisions, known limitations, and outstanding work.

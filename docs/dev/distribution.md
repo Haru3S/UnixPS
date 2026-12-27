@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 AND GPL-3.0-or-later -->
 # Runtime distribution and package lifecycle
 
-UnixPS 1.1.0 separates a runtime payload from the repository-based development workflow. The runtime ZIP and package manager support local installation; a production installer and WinGet manifest are not yet implemented.
+UnixPS 1.2.0 separates a runtime payload from the repository-based development workflow. The runtime ZIP and package manager support local installation; a production installer and WinGet manifest are not yet implemented.
 
 ## Archive contents and reproducibility
 
@@ -14,6 +14,8 @@ UnixPS 1.1.0 separates a runtime payload from the repository-based development w
 Source archives include source, tests, development documentation, AGENTS.md, packaging/build scripts, licenses and assets. Runtime archives omit tests, the archive builder, development context/instructions and repository settings. They include runtime PowerShell source, native launcher/watch/DXGI source, semantic themes, user/technical reference documents, installation/activation tools, both official legal texts, scope and third-party notices, and all incorporated MIT notices. The runtime README is adapted to the extracted payload; development reports, Git metadata, fixture state, external dependencies and generated executables are excluded from both kinds.
 
 Source archives also include `.github/workflows/wiki.yml` and `build/sync-wiki.ps1` for reproducible maintenance of the publishing infrastructure. Runtime archives omit workflows and build helpers. The [Wiki synchronization guide](wiki-synchronization.md) describes authentication and validation; archives never contain publishing credentials.
+
+Version 1.2.0 also includes `bootstrap.ps1`, `build/release.ps1` and the separate release workflow in Source. Runtime retains the lifecycle manager but omits the bootstrap and publishing infrastructure. The [bootstrap and release guide](bootstrap.md) describes the pending remote installation path, default current-host activation, dependency consent, pre-execution validation and exact first-release publication steps. Checksums are emitted beside both archives; no ordinary main push publishes a release.
 
 Files are ordered consistently and ZIP timestamps are fixed to 2000-01-01. The same inputs produce byte-identical archives on each tested host. Deflate implementations may differ across .NET versions; cross-host byte identity is not promised. Runtime package.json records version, relative paths and SHA-256 hashes. This detects accidental changes and supports immutable-version verification; it is not a signature or proof of publisher authenticity. Future distribution must establish a trusted artifact URL/hash and signing policy separately.
 
@@ -30,6 +32,8 @@ Run the manager from an extracted runtime archive:
 ```
 
 The per-user default root is LocalApplicationData/UnixPS. -Root selects a dedicated alternative directory; -ProfilePath selects an explicit host profile for activation/deactivation. Installation validates inventory and legal/source files, stages an entire version, and atomically publishes its directory and version-selection JSON. An exclusive package.lock serializes management operations. No profile is touched during Install. Configuration lives separately at root/config.psd1 and is copied only if absent; upgrades preserve its exact bytes. Original code files in versions/<version> are never overwritten in place. Native launcher caches may be populated inside that writable per-user version directory.
+
+Bootstrap installation passes `-NoDowngrade`. This check re-reads selected state under the manager's exclusive lock and refuses an older candidate. Direct manager installation retains its existing explicit behavior; Rollback remains the supported deliberate switch to the retained previous version. Existing config and lock paths reject links. Profile activation is still separate from package staging, even when the bootstrap requests both by default.
 
 Activate adds the exact recorded block through the existing byte-preserving installer. Its stable root/activate.ps1 follows state.json and imports the selected manifest globally with the separate configuration path. It does not change PATH, terminal/Oh My Posh settings, installed dependencies, or execution policy. Existing repository install.ps1/uninstall.ps1 behavior remains the default; optional -ActivationScript supports this stable package entry point. Multiple explicitly activated host profiles can be recorded.
 

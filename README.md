@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="UnixPS.psd1">
-    <img alt="Version 1.1.0" src="https://img.shields.io/badge/Version-1.1.0-a6da95?style=for-the-badge&amp;labelColor=363a4f">
+    <img alt="Version 1.2.0" src="https://img.shields.io/badge/Version-1.2.0-a6da95?style=for-the-badge&amp;labelColor=363a4f">
   </a>
   <a href="#requirements">
     <img alt="PowerShell 5.1 or newer" src="https://img.shields.io/badge/PowerShell-5.1%2B-b7bdf8?style=for-the-badge&amp;labelColor=363a4f">
@@ -37,15 +37,39 @@ The 1.0.0 foundation consolidates these interfaces and their validation. Local s
 
 ## 📦 Installing
 
+### Single-command Installation
+
+> [!IMPORTANT]
+> Availability is pending publication of the bootstrap and the first matching stable release. Until those files are published, use the repository method below. Hosted release downloads have not yet been validated.
+
+Once available, run in the PowerShell host you want to configure:
+
+```powershell
+irm https://raw.githubusercontent.com/Haru3S/UnixPS/main/bootstrap.ps1 | iex
+```
+
+The installer verifies the latest stable runtime archive, installs for the current user and adds managed activation to that host's profile. Open a new PowerShell session afterward. Repeating the command upgrades safely while preserving configuration; newer installed versions are not silently downgraded. The running session is not imported or changed.
+
+To download and inspect first, select a version, or skip profile activation:
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/Haru3S/UnixPS/main/bootstrap.ps1 -OutFile bootstrap.ps1
+Get-Content .\bootstrap.ps1
+.\bootstrap.ps1
+# Optional alternative invocation:
+.\bootstrap.ps1 -Version 1.2.0 -NoActivate
+```
+
+Remote execution requires trust in the official repository. SHA-256 checks detect corruption and mismatched artifacts; checksums beside an archive do not independently authenticate its publisher. Distribution remains unsigned. The bootstrap does not change execution policy or bypass security controls. Missing Microsoft Coreutils requires separate consent before WinGet installation, which may request elevation. Use `-NonInteractive` to refuse missing dependencies without prompting. See [installation and security details](docs/dev/bootstrap.md).
 ### Requirements
 
 - Windows; validated on x64 with Windows PowerShell 5.1 and PowerShell 7.7.1. Use PowerShell 7.4+ for native byte-stream preservation. Other architectures/environments remain unqualified.
 - Installed Microsoft Coreutils for Unix mode's native file and text commands. UnixPS discovers executables through PATH or installation registration; a multicall command is not required.
-- The installed Windows .NET Framework compiler/runtime and a writable local cache for Unix mode's native color launchers. No compiler or package is downloaded.
+- The installed Windows .NET Framework compiler/runtime and a writable local cache for Unix mode's native color launchers. No compiler is downloaded.
 
 Hardware commands use built-in CIM, Storage, and PnpDevice providers; access depends on Windows permissions. Oh My Posh remains independently configured.
 
-### Current Session
+### Repository Installation — Current Session
 
 With the project stored at `$HOME\.unixps`, import UnixPS into your current PowerShell session:
 
@@ -53,7 +77,7 @@ With the project stored at `$HOME\.unixps`, import UnixPS into your current Powe
 Import-Module "$HOME\.unixps\UnixPS.psd1" -NoClobber -DisableNameChecking
 ```
 
-### Profile Initialization
+### Repository Profile Initialization
 
 Run the installer in the PowerShell host you intend to use:
 
@@ -68,7 +92,21 @@ The installer appends a marked import block to `$PROFILE.CurrentUserCurrentHost`
 
 The local runtime archive provides versioned per-user installation with configuration stored separately from package files. Install and optional profile activation are separate actions; upgrades preserve configuration and activation bytes. Rollback, recovery, and removal are available through the package manager. See [Getting Started](.github/wiki/Getting-Started.md) for both workflows and [distribution details](docs/dev/distribution.md) for recovery limits.
 
-### Uninstalling
+### Updating and Removing a Runtime Installation
+
+After remote installation, run the bootstrap again to update. For manual activation, deactivation, rollback or removal, use the selected installed version's lifecycle manager:
+
+```powershell
+$root = Join-Path $env:LOCALAPPDATA UnixPS
+$version = (Get-Content "$root\state.json" -Raw | ConvertFrom-Json).CurrentVersion
+$manager = Join-Path $root "versions\$version\packaging\manage-package.ps1"
+& $manager -Root $root -Action Uninstall -WhatIf
+# Remove managed files and activation while retaining configuration:
+& $manager -Root $root -Action Uninstall
+```
+
+Use `-Action Activate`, `Deactivate`, `Rollback` or `Recover` individually when needed. Close sessions using managed files before removal. Existing repository-managed profile entries must be deactivated through their original checkout before switching to package activation. See [Getting Started](.github/wiki/Getting-Started.md) for maintenance and recovery.
+### Repository Uninstalling
 
 Run in the same PowerShell host used for installation:
 
