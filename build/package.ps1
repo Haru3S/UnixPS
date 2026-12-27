@@ -40,7 +40,13 @@ foreach ($relative in $directories) {
         Get-ChildItem -LiteralPath $directory -File -Force -Recurse
     }
     foreach ($file in $items) {
-        if ($file.Extension -in @('.ps1', '.psm1', '.psd1', '.cs', '.md', '.txt', '.svg')) {
+        $relativeFile = $file.FullName.Substring($root.Length+1).Replace('\', '/')
+        $isScreenshotAsset = $relativeFile.StartsWith('.github/assets/screenshots/', [StringComparison]::OrdinalIgnoreCase)
+        # Only the curated screenshot directory admits raster images. Its raw
+        # capture logs/transcripts stay out of both distributable payloads.
+        $extensions = if ($isScreenshotAsset) { @('.md', '.png', '.jpg', '.jpeg', '.webp') }
+        else { @('.ps1', '.psm1', '.psd1', '.cs', '.md', '.txt', '.svg') }
+        if ($file.Extension -in $extensions) {
             $null = $paths.Add($file.FullName)
         }
     }
@@ -81,13 +87,17 @@ try {
         }
         $entry = $archive.CreateEntry("UnixPS/$relative", [IO.Compression.CompressionLevel]::Optimal)
         $entry.LastWriteTime = $timestamp
-        $inputStream = [IO.File]::OpenRead($path)
-        $outputStream = $entry.Open()
+        $inputStream = $null
+        $outputStream = $null
         try {
+            # Acquire both inside the protected scope: entry.Open can fail after
+            # the source stream has already been acquired.
+            $inputStream = [IO.File]::OpenRead($path)
+            $outputStream = $entry.Open()
             $inputStream.CopyTo($outputStream)
         } finally {
-            $outputStream.Dispose()
-            $inputStream.Dispose()
+            if ($outputStream) { $outputStream.Dispose() }
+            if ($inputStream) { $inputStream.Dispose() }
         }
         $inventory += ([ordered]@{
             Path = $relative

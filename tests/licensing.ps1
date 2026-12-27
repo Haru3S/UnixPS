@@ -95,6 +95,24 @@ try {
     finally {
         Remove-Module UnixPS
     }
+    # A tiny image is a disposable packaging fixture, never a terminal capture.
+    $screenshots = Join-Path $packagedRoot '.github/assets/screenshots'
+    $null = [IO.Directory]::CreateDirectory($screenshots)
+    $image = [Convert]::FromBase64String('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j6GQAAAAASUVORK5CYII=')
+    [IO.File]::WriteAllBytes((Join-Path $screenshots 'packaging-fixture.png'), $image)
+    [IO.File]::WriteAllBytes((Join-Path $packagedRoot '.github/assets/unselected.png'), $image)
+    [IO.File]::WriteAllText((Join-Path $screenshots 'capture.txt'), 'PRIVATE fixture transcript')
+    foreach ($kind in @('Source', 'Runtime')) {
+        $assetPackage = & "$packagedRoot/build/package.ps1" -Kind $kind -OutputDirectory (Join-Path $fixture "assets-$kind")
+        $assetZip = [IO.Compression.ZipFile]::OpenRead($assetPackage.FullName)
+        try {
+            $entry = $assetZip.GetEntry('UnixPS/.github/assets/screenshots/packaging-fixture.png')
+            Assert-License ($null -ne $entry -and $entry.Length -eq $image.Length) "$kind retains curated documentation image bytes"
+            Assert-License ($null -eq $assetZip.GetEntry('UnixPS/.github/assets/unselected.png') -and $null -eq $assetZip.GetEntry('UnixPS/.github/assets/screenshots/capture.txt')) "$kind excludes unselected raster assets and raw capture transcripts"
+        } finally {
+            $assetZip.Dispose()
+        }
+    }
     Remove-Item -LiteralPath (Join-Path $packagedRoot 'licenses/CC-BY-4.0.md')
     $caught = $false
     try {

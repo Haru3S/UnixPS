@@ -12,3 +12,7 @@ version.txt text eol=lf
 .gitignore text eol=lf
 .gitattributes text eol=lf
 .editorconfig text eol=lf
+.github/assets/screenshots/**/*.png binary
+.github/assets/screenshots/**/*.jpg binary
+.github/assets/screenshots/**/*.jpeg binary
+.github/assets/screenshots/**/*.webp binary
