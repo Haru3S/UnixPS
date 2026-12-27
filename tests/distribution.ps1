@@ -67,7 +67,7 @@ Remove-Module UnixPS
     $next = Join-Path $upgrade 'UnixPS'
     $manifestPath = Join-Path $next 'UnixPS.psd1'
     $current = Import-PowerShellDataFile $manifestPath
-    $testVersion = '0.5.1' # Isolated upgrade fixture only; project stays 0.5.0.
+    $testVersion = '1.0.1' # Isolated upgrade fixture only; project stays 1.0.0.
     [IO.File]::WriteAllText($manifestPath, ([IO.File]::ReadAllText($manifestPath).Replace("ModuleVersion = '$($current.ModuleVersion)'", "ModuleVersion = '$testVersion'")))
     [IO.File]::WriteAllText((Join-Path $next 'version.txt'), $testVersion+"`n")
     $inventoryPath = Join-Path $next 'package.json'

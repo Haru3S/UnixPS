@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 @{
     RootModule = 'UnixPS.psm1'
-    ModuleVersion = '0.5.0'
+    ModuleVersion = '1.0.0'
     GUID = 'f61e2169-160c-49e2-a407-58693eb429cc'
     Author = 'Phoxy Fox'
     Description = 'Windows-native Unix command compatibility for PowerShell.'
