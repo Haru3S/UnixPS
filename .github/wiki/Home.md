@@ -20,4 +20,4 @@ Start with [Getting Started](https://github.com/Haru3S/UnixPS/wiki/Getting-Start
 | [Licensing](https://github.com/Haru3S/UnixPS/wiki/Licensing) | Software, prose, examples and third-party terms. |
 | [Terminal Examples](https://github.com/Haru3S/UnixPS/wiki/Terminal-Examples) | Two genuine terminal captures and copyable command examples. |
 
-These Markdown sources are prepared for GitHub Wiki publication. Navigation targets Wiki page URLs without file extensions. Code, license and asset references use explicit repository URLs because the Wiki has its own Git repository. Keeping these files in the code repository does not publish the Wiki. No documentation synchronization or centralized Phoxel Wiki integration is included.
+
