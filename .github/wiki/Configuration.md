@@ -26,4 +26,4 @@ For one import, the first module argument overrides command mode. The optional s
 Import-Module "$HOME\.unixps\UnixPS.psd1" -Force -NoClobber -DisableNameChecking -ArgumentList Native
 ```
 
-The configuration path override is primarily used by managed activation and isolated tests. It does not rewrite repository configuration. Themes and native launcher palettes are resolved on import; reload to apply changes. See [Appearance](Appearance.md), [Coreutils](Coreutils.md), and [configuration implementation](../../docs/dev/architecture.md).
+The configuration path override is primarily used by managed activation and isolated tests. It does not rewrite repository configuration. Themes and native launcher palettes are resolved on import; reload to apply changes. See [Appearance](https://github.com/Haru3S/UnixPS/wiki/Appearance), [Coreutils](https://github.com/Haru3S/UnixPS/wiki/Coreutils), and [configuration implementation](https://github.com/Haru3S/UnixPS/blob/main/docs/dev/architecture.md).

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 AND GPL-3.0-or-later -->
 # Microsoft Coreutils integration
 
-UnixPS complements independently installed Microsoft Coreutils. The validated installation contains 79 executables: 78 utility names and `coreutils-manager`. None of those names intersects UnixPS's twelve exports. Inventory and versions vary by installation; see the [complete observed coverage](../../docs/dev/command-coverage.md).
+UnixPS complements independently installed Microsoft Coreutils. The validated installation contains 79 executables: 78 utility names and `coreutils-manager`. None of those names intersects UnixPS's twelve exports. Inventory and versions vary by installation; see the [complete observed coverage](https://github.com/Haru3S/UnixPS/blob/main/docs/dev/command-coverage.md).
 
 ## Precedence modes
 
@@ -29,4 +29,4 @@ In Unix mode, `ls` and `grep` automatically color direct terminal output. Packag
 
 Existing LS_COLORS/GREP_COLORS win; otherwise launchers use child-only theme defaults. The first import compiles source using the installed Windows Framework compiler into ignored `bin/.generated`; subsequent imports reuse a source/configuration-keyed cache. Each launcher invocation adds a .NET process. A missing compiler fails explicitly; Native mode/direct executable paths bypass launchers. Coreutils itself can suppress colors under TERM=dumb.
 
-`ps`, `kill`, `curl`, `wget`, and `more` are not UnixPS commands. Windows tar, OpenSSH, curl and more applications are independent of the audited Coreutils package. Do not assume that a familiar name has Linux arguments or behavior. See [compatibility](Compatibility.md) and [native interoperability details](../../docs/dev/native-color.md).
+`ps`, `kill`, `curl`, `wget`, and `more` are not UnixPS commands. Windows tar, OpenSSH, curl and more applications are independent of the audited Coreutils package. Do not assume that a familiar name has Linux arguments or behavior. See [compatibility](https://github.com/Haru3S/UnixPS/wiki/Compatibility) and [native interoperability details](https://github.com/Haru3S/UnixPS/blob/main/docs/dev/native-color.md).

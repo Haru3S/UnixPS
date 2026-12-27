@@ -8,7 +8,7 @@
 | Dracula | Exact upstream Dracula colors. |
 | Nord | Exact upstream Nord colors. |
 
-Select Appearance.Theme in config.psd1 and reload the module. Foreground roles are separate from palette definitions. UnixPS does not change the terminal background, Windows Terminal configuration, font, or Oh My Posh. RGB schemes require truecolor support; Default contrast follows the active terminal palette. [Upstream sources and licenses](../../docs/dev/themes.md) are retained centrally.
+Select Appearance.Theme in config.psd1 and reload the module. Foreground roles are separate from palette definitions. UnixPS does not change the terminal background, Windows Terminal configuration, font, or Oh My Posh. RGB schemes require truecolor support; Default contrast follows the active terminal palette. [Upstream sources and licenses](https://github.com/Haru3S/UnixPS/blob/main/docs/dev/themes.md) are retained centrally.
 
 ```powershell
 sysinfo
@@ -22,4 +22,4 @@ Information commands accept both --color and --colour, including attached or sep
 
 Automatic color requires a supported terminal and direct unconsumed output. Assignments, captures, pipelines, redirection and NO_COLOR suppress automatic styling. Explicit always/never override automatic policy. JSON/plain always remain unstyled, including with explicit always. A configured Always can style captured UnixPS text; native implicit defaults deliberately remain terminal-sensitive.
 
-Tables wrap long values and stack fields on narrow screens; widths count characters rather than display cells. Unusual dynamic invocation/custom hosts may need explicit --plain or color controls. [Terminal examples](Terminal-Examples.md) include capture recipes for all four themes. Default screenshots must identify the terminal palette used rather than imply a separate fixed UnixPS scheme.
+Tables wrap long values and stack fields on narrow screens; widths count characters rather than display cells. Unusual dynamic invocation/custom hosts may need explicit --plain or color controls. [Terminal examples](https://github.com/Haru3S/UnixPS/wiki/Terminal-Examples) include capture recipes for all four themes. Default screenshots must identify the terminal palette used rather than imply a separate fixed UnixPS scheme.

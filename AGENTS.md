@@ -40,6 +40,7 @@ Use the owner's Source-Footsteps README as the presentation template: centered p
 - `README.md` provides the project overview and essential usage information.
 - `.github/wiki/` contains clear and accessible user-facing technical documentation. Publication remains inactive.
 - Maintain the complete portable Markdown Wiki source as part of the 1.0.0 foundation. Remote Wiki publication and Phoxel Wiki integration remain separate tasks.
+- Wiki links must target published page routes without `.md` extensions, using standard Markdown with full `https://github.com/Haru3S/UnixPS/wiki/Page-Name` URLs. The Wiki is a separate Git repository: references to code, licenses and asset documentation must use explicit main-repository URLs, and embedded repository images must use raw image URLs. Repository README links to `.github/wiki/*.md` remain source-file links while Wiki publication is inactive. Validate Wiki routes against local page names and repository URLs against their local targets; a local file-existence check alone does not validate Wiki navigation.
 - `docs/dev/` contains technical documentation intended for developers.
 - `docs/agents/context.md` maintains the current project state, established decisions, known limitations, and outstanding work.
 - `docs/reports/` contains detailed agent-generated reports.

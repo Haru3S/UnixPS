@@ -10,7 +10,7 @@ UnixPS is authored by **Phoxy Fox**. Its grants are scoped to different material
 | Original documentation prose | Creative Commons Attribution 4.0 International; CC-BY-4.0, with attribution to Phoxy Fox. |
 | Third-party palettes, icons and other material | Their original upstream terms and notices. |
 
-The complete official legal texts are [LICENSE.md](../../LICENSE.md) and [CC-BY-4.0.md](../../licenses/CC-BY-4.0.md). See [scope and SPDX guidance](../../licenses/README.md) and [third-party notices](../../licenses/THIRD-PARTY-NOTICES.md) for attribution, provenance and dependency distinctions. Markdown filenames do not replace the explicit or-later grant or complete notices. Automated whole-repository license detection may not represent the scoped combination accurately.
+The complete official legal texts are [LICENSE.md](https://github.com/Haru3S/UnixPS/blob/main/LICENSE.md) and [CC-BY-4.0.md](https://github.com/Haru3S/UnixPS/blob/main/licenses/CC-BY-4.0.md). See [scope and SPDX guidance](https://github.com/Haru3S/UnixPS/blob/main/licenses/README.md) and [third-party notices](https://github.com/Haru3S/UnixPS/blob/main/licenses/THIRD-PARTY-NOTICES.md) for attribution, provenance and dependency distinctions. Markdown filenames do not replace the explicit or-later grant or complete notices. Automated whole-repository license detection may not represent the scoped combination accurately.
 
 Microsoft Coreutils, Windows/PowerShell and Oh My Posh are independently installed dependencies, not relicensed or bundled by UnixPS. Native helper source is included; no prebuilt external dependency is redistributed. Source/runtime packages retain the relevant official texts, scope, upstream notices and required source.
 

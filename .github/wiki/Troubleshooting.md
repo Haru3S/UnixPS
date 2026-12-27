@@ -18,7 +18,7 @@ Eleven ordinary discoveries on 5.1 are expected because of type; twelve exports 
 
 Install Microsoft Coreutils independently and confirm its executables are available through PATH or registration. A generic Git ls.exe is not adopted as Microsoft Coreutils. If native launcher compilation is unavailable, use Native mode or an explicit executable path. No compiler download is attempted.
 
-Automatic color is intentionally absent in captures, pipes, redirection, JSON/plain, NO_COLOR and unsupported terminals. Test explicit --color=always and inspect TERM if debugging; Coreutils can suppress color under TERM=dumb. Do not change global terminal rendering preferences to compensate. Theme changes require reload. See [Coreutils integration](Coreutils.md).
+Automatic color is intentionally absent in captures, pipes, redirection, JSON/plain, NO_COLOR and unsupported terminals. Test explicit --color=always and inspect TERM if debugging; Coreutils can suppress color under TERM=dumb. Do not change global terminal rendering preferences to compensate. Theme changes require reload. See [Coreutils integration](https://github.com/Haru3S/UnixPS/wiki/Coreutils).
 
 ## Hardware and clipboard
 
@@ -37,4 +37,4 @@ Review mount paths and raw inventory output before sharing. sysinfo minimizes id
 
 Use -n 0.5 or quoted '-n0.5'; PowerShell parses bare decimal attached flags differently. Noninteractive watch requires --count. Q/Ctrl+C can cancel direct native snapshots; blocked script blocks have the documented polling limitation. Use finite counts for unattended calls and avoid force-closing the host during full-screen display.
 
-For profile problems, retain the adjacent installation record and inspect the exact marked block. Edited/unrecognized state is refused rather than guessed. Use -WhatIf before lifecycle operations. Recover requires a valid retained state/version; it is not an arbitrary file repair tool. Close sessions holding managed files before removal. Preserve external configuration during any manual recovery. See [distribution recovery](../../docs/dev/distribution.md).
+For profile problems, retain the adjacent installation record and inspect the exact marked block. Edited/unrecognized state is refused rather than guessed. Use -WhatIf before lifecycle operations. Recover requires a valid retained state/version; it is not an arbitrary file repair tool. Close sessions holding managed files before removal. Preserve external configuration during any manual recovery. See [distribution recovery](https://github.com/Haru3S/UnixPS/blob/main/docs/dev/distribution.md).
