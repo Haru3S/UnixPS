@@ -5,12 +5,12 @@ UnixPS is a Windows-native PowerShell convenience layer authored by **Phoxy Fox*
 
 ## Scope and conventions
 
-- Local Conventional Commits are authorized. Do not push, tag, publish packages/releases, update the remote Wiki, submit WinGet manifests, rewrite history, install dependencies, or change live profiles/terminal/Oh My Posh/clipboard. The earlier explicit licensing push is not standing permission.
+- Local Conventional Commits are authorized. The December 27 README/branding change has explicit authorization to commit and push this change only. Tags, package/release publication, manual remote Wiki operations, WinGet submissions, history rewrites, dependency installation and live profile/terminal/Oh My Posh/clipboard changes remain outside this scope. Earlier one-time pushes are not standing permission.
 - No new commands/themes/runtime dependencies/MSI/signing/WinGet/Phoxel integration in this cycle. Root config.psd1 remains byte-unchanged: Unix precedence, Catppuccin alias for Mocha, automatic color.
 - Preserve native argument/status/byte guarantees, full cmdlets, aliases and Oh My Posh. No PowerShell Coreutils function wrappers, input rewriting, competing PSReadLine hook or Get-Command patch.
 - AGENTS.md records SemVer, audience and source-comment conventions. Informal commentary is allowed only in source comments, optional and technically meaningful; never target people or manufacture jokes. Public/developer prose, help/errors, changelog and commits remain professional. Keep internal decisions here/reports, not public docs.
 - Complete portable Wiki sources exist in .github/wiki, including Home/sidebar, installation, all twelve commands/examples, Coreutils, configuration, appearance, compatibility, troubleshooting, developer/licensing and terminal examples. Wiki navigation uses full GitHub /wiki/Page-Name routes without .md; source/license/asset references use explicit main-repository URLs because the Wiki has its own repository. README links to local Wiki source files remain repository-relative. Validate URL routes against page stems and repository URLs against local targets; file existence alone does not establish valid Wiki navigation. Wiki Synchronization now mirrors source one-way on relevant main pushes or manual main dispatches; the owner confirmed successful hosted authentication/publication after the 1.1.0 main push.
-- Keep README identity: light/dark MIT Tabler terminal icon, centered branding/badges, local pride divider and established sections. Reports and CHANGELOG.md remain ignored; never force-add them. Replace outdated context rather than appending history.
+- README identity now uses original, self-made UnixPS/Phoxel artwork by **Phoxy Fox**: light/dark UnixPS wordmarks in the header, IPA /ˈjuːnɪks ˌpiːˈɛs/ (Unix followed by P S), centered hosted Neon Dusk badges, the unchanged local pride divider, and a theme-aware gradient Phoxel footer. Keep the established sections and two screenshots. Legacy Tabler SVGs/MIT notice remain with their provenance; their attribution does not apply to the new original artwork. Reports and CHANGELOG.md remain ignored; never force-add them. Replace outdated context rather than appending history.
 
 ## Implementation contracts
 
@@ -45,6 +45,19 @@ All original software/config/tests/scripts/examples and all of AGENTS are GPL-3.
 Read-only GitHub license API returned GPL-3.0 for LICENSE.md; its Git blob equals the unchanged local legal file. This verifies filename/text recognition, not the complete or-later/prose/third-party scope. No local Licensee installed. Both phoxy-web pinned/current license endpoints still return 404 while pinned tree is accessible. Divider hash remains 143c3d705adf5e3186d94bca2aed154eea99ec5938febd38945a195cf068bd32 at 4f38e22803c109330360eaf1777b05aeb21ef116. Preserve requested copy/use and provenance without assigning an unverified upstream license. See asset README/notices.
 
 ## Validation, performance and pending work
+
+December 27 branding validation: all 98 Pester regressions passed with zero failures,
+skips or pending cases under Windows PowerShell 5.1 and PowerShell 7. Existing
+licensing/source-package checks passed on both hosts. Local README/Markdown links,
+requested separate Unix / P S IPA, Phoxy Fox attribution, exact supplied SVG bytes,
+and unchanged version/configuration/screenshots/pride divider were checked. Browser
+review decoded all fourteen image instances (six local artwork instances and four
+hosted badges in each theme); light/dark screenshots were inspected. This is a
+README/artwork change; runtime commands, themes, manifest/version and workflows are
+unchanged. New SVGs are admitted by the existing source/runtime asset rules. Logs
+and review screenshot: docs/reports/1.2.0/branding/. Full extended/live-provider and
+terminal suites were not rerun for this documentation-only scope.
+
 
 All 94 baseline regressions retained, plus four targeted Pester cases: optional JSON null, optional volume failure, unknown state version, empty block. Before correction 94 passed/4 failed; after correction **98 pass on both hosts**. Extended suites cover both modes, aliases/discovery/reload/removal, failed-import recovery, native args/status/stderr/1 MiB every-byte handles and supported 7+ byte pipelines, legal/source integrity, curated image selection, reproducible archives and isolated lifecycle/config preservation. A 7-host terminal PID-read race was recorded and corrected; both watch suites subsequently passed on both hosts. Do not conceal that initial harness failure or misreport it as a product ownership regression.
 

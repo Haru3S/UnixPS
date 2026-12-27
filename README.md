@@ -1,14 +1,15 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 AND GPL-3.0-or-later -->
 <div align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/terminal-2-dark.svg" />
-  <img src=".github/assets/terminal-2.svg" alt="Terminal icon" width="100" height="100" />
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/unixps-on-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/unixps-on-light.svg" />
+  <img src=".github/assets/unixps-on-light.svg" alt="UnixPS logo" width="500" />
 </picture>
 </div>
 
 <h3 align="center">UnixPS</h3>
 
-<h6 align="center">Unix utilities for PowerShell</h6>
+<h6 align="center">/ˈjuːnɪks ˌpiːˈɛs/</h6>
 
 <p align="center">
   <img src=".github/assets/TransFlag%20Colours.svg" alt="Transgender pride colors" width="400" />
@@ -16,16 +17,16 @@
 
 <p align="center">
   <a href="UnixPS.psd1">
-    <img alt="Version 1.2.0" src="https://img.shields.io/badge/Version-1.2.0-a6da95?style=for-the-badge&amp;labelColor=363a4f">
+    <img alt="Version 1.2.0" src="https://img.shields.io/badge/Version-1.2.0-FF7800?style=for-the-badge&amp;labelColor=17121F" />
   </a>
   <a href="#requirements">
-    <img alt="PowerShell 5.1 or newer" src="https://img.shields.io/badge/PowerShell-5.1%2B-b7bdf8?style=for-the-badge&amp;labelColor=363a4f">
+    <img alt="PowerShell 5.1 or newer" src="https://img.shields.io/badge/PowerShell-5.1%2B-913DFF?style=for-the-badge&amp;labelColor=17121F" />
   </a>
   <a href="#requirements">
-    <img alt="Platform Windows" src="https://img.shields.io/badge/Platform-Windows-f5a97f?style=for-the-badge&amp;labelColor=363a4f">
+    <img alt="Platform Windows" src="https://img.shields.io/badge/Platform-Windows-C044FF?style=for-the-badge&amp;labelColor=17121F" />
   </a>
   <a href="licenses/README.md">
-    <img alt="Software license GPL-3.0-or-later" src="https://img.shields.io/badge/License-GPL--3.0--or--later-f5a97f?style=for-the-badge&amp;labelColor=363a4f">
+    <img alt="Software license GPL-3.0-or-later" src="https://img.shields.io/badge/License-GPL--3.0--or--later-FF327D?style=for-the-badge&amp;labelColor=17121F" />
   </a>
 </p>
 
@@ -36,6 +37,14 @@ UnixPS provides twelve complementary commands for discovery, process environment
 The 1.0.0 foundation consolidates these interfaces and their validation. Local source/runtime archives are supported; a production MSI, signed distribution, or published WinGet package is not provided.
 
 ## 📦 Installing
+
+### Requirements
+
+- Windows; validated on x64 with Windows PowerShell 5.1 and PowerShell 7.7.1. Use PowerShell 7.4+ for native byte-stream preservation. Other architectures/environments remain unqualified.
+- Installed Microsoft Coreutils for Unix mode's native file and text commands. UnixPS discovers executables through PATH or installation registration; a multicall command is not required.
+- The installed Windows .NET Framework compiler/runtime and a writable local cache for Unix mode's native color launchers. No compiler is downloaded.
+
+Hardware commands use built-in CIM, Storage, and PnpDevice providers; access depends on Windows permissions. Oh My Posh remains independently configured.
 
 ### Single-command Installation
 
@@ -61,13 +70,6 @@ Get-Content .\bootstrap.ps1
 ```
 
 Remote execution requires trust in the official repository. SHA-256 checks detect corruption and mismatched artifacts; checksums beside an archive do not independently authenticate its publisher. Distribution remains unsigned. The bootstrap does not change execution policy or bypass security controls. Missing Microsoft Coreutils requires separate consent before WinGet installation, which may request elevation. Use `-NonInteractive` to refuse missing dependencies without prompting. See [installation and security details](docs/dev/bootstrap.md).
-### Requirements
-
-- Windows; validated on x64 with Windows PowerShell 5.1 and PowerShell 7.7.1. Use PowerShell 7.4+ for native byte-stream preservation. Other architectures/environments remain unqualified.
-- Installed Microsoft Coreutils for Unix mode's native file and text commands. UnixPS discovers executables through PATH or installation registration; a multicall command is not required.
-- The installed Windows .NET Framework compiler/runtime and a writable local cache for Unix mode's native color launchers. No compiler is downloaded.
-
-Hardware commands use built-in CIM, Storage, and PnpDevice providers; access depends on Windows permissions. Oh My Posh remains independently configured.
 
 ### Repository Installation — Current Session
 
@@ -257,8 +259,18 @@ Third-party material retains its original terms, copyrights, and notices. See th
 
 Author: **Phoxy Fox**
 
-Terminal icon: **Tabler Icons**, by **Paweł Kuna**, under the [MIT license](.github/assets/LICENSE-tabler-icons.txt). [Asset sources and modifications](.github/assets/README.md).
+Project artwork: **Phoxy Fox**. [Asset sources and attribution](.github/assets/README.md).
 
 Native file and text commands: **Microsoft Coreutils**
 
 Color schemes: **Catppuccin**, **Dracula**, and **Nord**. Upstream authors, pinned definitions, and retained license notices are listed in the [theme documentation](docs/dev/themes.md#upstream-definitions-and-attribution).
+
+---
+
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/phoxel-logo-gradient-on-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/phoxel-logo-gradient-on-light.svg" />
+  <img src=".github/assets/phoxel-logo-gradient-on-light.svg" alt="Phoxel logo" width="240" />
+</picture>
+</div>
