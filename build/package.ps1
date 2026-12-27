@@ -22,7 +22,7 @@ foreach ($relative in $required) {
 $paths = [Collections.Generic.SortedSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 $rootFiles = @('LICENSE.md', 'version.txt', 'UnixPS.psd1', 'UnixPS.psm1', 'config.psd1', 'install.ps1', 'uninstall.ps1')
 if ($Kind -eq 'Source') {
-    $rootFiles += @('.editorconfig', '.gitattributes', '.gitignore', 'AGENTS.md', 'README.md')
+    $rootFiles += @('.editorconfig', '.gitattributes', '.gitignore', 'AGENTS.md', 'README.md', 'bootstrap.ps1')
 }
 foreach ($relative in $rootFiles) {
     $null = $paths.Add((Join-Path $root $relative))

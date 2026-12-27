@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 [CmdletBinding(SupportsShouldProcess)]
 param([ValidateSet('Install', 'Activate', 'Deactivate', 'Rollback', 'Recover', 'Uninstall')][string]$Action = 'Install',
-[string]$Root, [string]$PackagePath, [string]$ProfilePath = $PROFILE.CurrentUserCurrentHost)
+[string]$Root, [string]$PackagePath, [string]$ProfilePath = $PROFILE.CurrentUserCurrentHost,
+[switch]$NoDowngrade)
 $ErrorActionPreference = 'Stop'
 if (-not $Root) {
     $Root = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'UnixPS'
@@ -72,7 +73,9 @@ function Assert-PackagePath($Path, $Parent) {
 }
 function Open-PackageLock {
     try {
-        [IO.File]::Open((Join-Path $Root 'package.lock'), [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+        $path = Join-Path $Root 'package.lock'
+        if (Test-Path -LiteralPath $path) { $null = Assert-PackagePath $path $Root }
+        [IO.File]::Open($path, [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
     }
     catch [IO.IOException] {
         throw 'Another UnixPS package action is running, or the installation lock is unavailable.'
@@ -82,6 +85,8 @@ function Initialize-PackageUserFiles {
     $config = Join-Path $Root 'config.psd1'
     if (-not (Test-Path -LiteralPath $config)) {
         [IO.File]::Copy((Join-Path $PackagePath 'config.psd1'), $config, $false)
+    } else {
+        $null = Assert-PackagePath $config $Root
     }
     $template = Join-Path $PackagePath 'packaging/activate.ps1'
     if (Test-Path -LiteralPath $activation) {
@@ -146,6 +151,11 @@ try {
             Read-PackageState $statePath
         } else {
             $null
+        }
+        # Bootstrap updates must not race another installer into a downgrade.
+        # Explicit Rollback remains a separate lifecycle action.
+        if ($NoDowngrade -and $state -and [version]$state.CurrentVersion -gt [version]$inventory.Version) {
+            throw 'A newer UnixPS version is installed; automatic downgrade is refused. Use Rollback explicitly when appropriate.'
         }
         $versions = Join-Path $Root 'versions'
         $null = [IO.Directory]::CreateDirectory($versions)
