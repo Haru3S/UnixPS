@@ -174,3 +174,11 @@ Write maintainable, human-readable source code that blends seamlessly into the e
 Source code should read as the work of a developer familiar with the project and its underlying systems. AI-assisted contributions should integrate naturally with human-written contributions, without introducing conspicuous stylistic differences or generic machine-generated patterns.
 
 Personality is encouraged where natural, but never required.
+
+- Prioritize readability, explicit intent, and ease of debugging over minimizing line count.
+- Avoid excessively condensed expressions, nested ternaries, deeply chained operations, and unnecessarily clever one-liners.
+- Use descriptive variable names and intermediate variables where they improve comprehension.
+- Use whitespace and logical grouping to separate distinct stages of an operation.
+- Keep control flow explicit when compact alternatives would obscure behavior or error handling.
+- Prefer naturally readable implementations over both excessive condensation and unnecessary verbosity.
+- Do not expand simple, idiomatic expressions solely to increase line count.
