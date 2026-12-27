@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Release Packaging
+
+on:
+    push:
+        tags: ['v*']
+
+permissions:
+    contents: read
+
+concurrency:
+    group: release-${{ github.ref }}
+    cancel-in-progress: false
+
+jobs:
+    package:
+        if: github.repository == 'Haru3S/UnixPS'
+        runs-on: windows-2025
+        timeout-minutes: 30
+        permissions:
+            contents: write
+        steps:
+            - name: Check out release tag
+              uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+              with:
+                  persist-credentials: false
+            - name: Validate tag and build release artifacts
+              shell: powershell
+              env:
+                  RELEASE_TAG: ${{ github.ref_name }}
+              run: ./build/release.ps1 -Tag $env:RELEASE_TAG -OutputDirectory ./dist/release
+            - name: Validate package lifecycle and bootstrap on both hosts
+              shell: pwsh
+              run: |
+                  foreach ($hostName in @('powershell', 'pwsh')) {
+                      foreach ($suite in @('licensing', 'distribution', 'bootstrap', 'release')) {
+                          & $hostName -NoProfile -NonInteractive -File "./tests/$suite.ps1"
+                          if ($LASTEXITCODE) { throw "$suite failed on $hostName" }
+                      }
+                  }
+            - name: Publish complete release without replacing assets
+              shell: pwsh
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}
+                  RELEASE_TAG: ${{ github.ref_name }}
+              run: |
+                  $ErrorActionPreference = 'Stop'
+                  # Check the API, including drafts. A network/authentication error
+                  # must not be mistaken for permission to replace a release.
+                  $releases = gh api --paginate --slurp "repos/$env:GH_REPO/releases"
+                  if ($LASTEXITCODE) { throw 'Cannot check existing releases.' }
+                  $pages = ($releases -join "`n") | ConvertFrom-Json
+                  foreach ($page in $pages) {
+                      if (@($page | Where-Object tag_name -CEQ $env:RELEASE_TAG).Count) {
+                          throw 'Release already exists. Review it explicitly; no assets will be overwritten.'
+                      }
+                  }
+                  $files = @(
+                      "./dist/release/UnixPS-$($env:RELEASE_TAG.Substring(1))-source.zip",
+                      "./dist/release/UnixPS-$($env:RELEASE_TAG.Substring(1))-runtime.zip",
+                      './dist/release/SHA256SUMS.txt'
+                  )
+                  gh release create $env:RELEASE_TAG @files --verify-tag --draft --title "UnixPS $($env:RELEASE_TAG.Substring(1))" --generate-notes
+                  if ($LASTEXITCODE) { throw 'Draft release upload failed. Inspect and remove the incomplete draft before retrying.' }
+                  # Visibility changes only after every asset upload succeeds.
+                  gh release edit $env:RELEASE_TAG --draft=false --latest
+                  if ($LASTEXITCODE) { throw 'Release remains a draft; review uploaded assets before publishing.' }

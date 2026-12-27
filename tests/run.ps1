@@ -22,7 +22,7 @@ if (-not $result -or $result.TotalCount -eq 0 -or $result.FailedCount) {
 }
 if ($Extended) {
     $hostPath = (Get-Process -Id $PID).Path
-    foreach ($suite in @('integration', 'native-color', 'discovery-lifecycle', 'licensing', 'distribution', 'watch-native', 'watch-terminal', 'wiki-sync', 'wiki-workflow')) {
+    foreach ($suite in @('integration', 'native-color', 'discovery-lifecycle', 'licensing', 'distribution', 'watch-native', 'watch-terminal', 'wiki-sync', 'wiki-workflow', 'bootstrap', 'release')) {
         & $hostPath -NoProfile -NonInteractive -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "$suite.ps1")
         if ($LASTEXITCODE) {
             exit $LASTEXITCODE
