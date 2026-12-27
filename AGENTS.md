@@ -152,11 +152,25 @@ Public-facing documentation, including README.md and .github/wiki/, must be writ
 
 Documentation must remain useful and understandable independently of the conversations or agents involved in developing UnixPS.
 
-## Source Readability and Comments
+### Source Code Style and Personality
 
-- Follow .editorconfig and .gitattributes: UTF-8, LF, four-space indentation, final newline, and no trailing source whitespace.
-- Keep control flow, parameter declarations and resource ownership readable. Separate logical statements rather than compressing a function onto one line. Preserve literal strings, command arguments and compatibility behavior when formatting.
-- Comments should explain reasons, non-obvious assumptions, Windows/PowerShell quirks, native ABI requirements, ownership/cleanup, privacy/integrity constraints and relevant limitations. Use NOTE/TODO/FIXME/HACK only when warranted; do not narrate obvious code.
-- Informal language, humor, sarcasm, frustration and occasional profanity are permitted exclusively in first-party source comments when useful. They are optional, must target the technical problem rather than people, and must leave the technical reason understandable. Do not manufacture jokes or poor implementations.
-- Public/developer documentation, CLI help, user-facing errors, changelogs and commit messages remain professional. Preserve attribution, SPDX identifiers and upstream legal material.
-- Keep formatting/commenting changes distinguishable from functional fixes in scoped commits. Validate both supported hosts; source-only formatting may also use token/AST comparisons, without treating those as a replacement for regression tests.
+Write maintainable, human-readable source code that blends seamlessly into the existing codebase. Contributions should feel like a natural continuation of the project's development rather than output from a generic code-generation system.
+
+- Adapt to the project's existing naming conventions, formatting, architectural patterns, terminology, and commenting style.
+- Avoid unnecessarily uniform code structures, repetitive documentation patterns, excessive abstraction, and formulaic commentary.
+- Prefer straightforward implementations over unnecessarily elaborate solutions.
+- Explain intent, assumptions, limitations, and non-obvious behavior rather than narrating obvious operations.
+- Informal language, dry humor, sarcasm, developer shorthand, and occasional profanity are permitted in first-party source comments.
+- Allow personality to arise naturally from genuine technical frustrations, unusual platform behavior, discoveries, and complicated workarounds.
+- Do not force jokes into otherwise straightforward code or impose a frequency for humor or profanity.
+- Preserve existing meaningful comments and their personality when refactoring. Only revise or remove them when they become inaccurate, misleading, or irrelevant.
+- Do not manufacture bugs, technical debt, development history, personal experiences, or frustrations to imitate human authorship.
+- Avoid unnecessary stylistic rewrites of existing code. New contributions should adapt to their surroundings rather than normalize the entire codebase.
+- Preserve technical accuracy regardless of tone.
+- Do not sacrifice code quality, readability, reliability, security, or maintainability for stylistic authenticity.
+- Keep public documentation, user-facing messages, commit messages, and API contracts professional.
+- Respect licensing, attribution, and any applicable authorship disclosure requirements.
+
+Source code should read as the work of a developer familiar with the project and its underlying systems. AI-assisted contributions should integrate naturally with human-written contributions, without introducing conspicuous stylistic differences or generic machine-generated patterns.
+
+Personality is encouraged where natural, but never required.
